@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/balnaimi/Soundbox/discussions
+    about: Ask a question or share an idea with the community.
+  - name: Email the maintainer
+    url: mailto:bghub@balnaimi.com
+    about: For private or security-related matters.

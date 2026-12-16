@@ -1,0 +1,50 @@
+appId: com.balnaimi.soundbox
+productName: Soundbox
+copyright: Copyright © 2026 balnaimi
+directories:
+  buildResources: build
+  output: release
+files:
+  - "!**/*.map"
+  - "!src/**"
+  - "!electron.vite.config.{js,ts,mjs,cjs}"
+  - "!tsconfig.json"
+  - "!tsconfig.*.json"
+  - "!.npmrc"
+  - "!.npm-cache/**"
+  - "!.npm-logs/**"
+  - "!.electron-cache/**"
+  - "!.cache/**"
+  - "!tests/**"
+  - "!coverage/**"
+  - "!vitest.config.ts"
+  - "!build/**"
+  - "!release/**"
+  - "!dist/**"
+  - "!scripts/**"
+  - "!docs/**"
+  - "!.github/**"
+  - "!.gitignore"
+  - "!package-lock.json"
+  - "!**/*.md"
+asar: true
+npmRebuild: false
+extraResources:
+  - from: build/icon.png
+    to: icon.png
+linux:
+  target:
+    - AppImage
+  category: AudioVideo
+  synopsis: Play your audio library and copy tracks into as many folders as you like.
+  description: >-
+    Soundbox scans a music folder, plays every track in one queue, and gives you
+    Like, Dislike, and as many custom destination folders as you need. Copies keep
+    their original folder structure and your originals are never overwritten.
+  maintainer: balnaimi <bghub@balnaimi.com>
+  vendor: balnaimi
+  syncDesktopName: true
+  icon: build/icons
+  executableName: soundbox
+appImage:
+  artifactName: soundbox-${version}-${arch}.${ext}
