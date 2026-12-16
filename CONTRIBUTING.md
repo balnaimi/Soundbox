@@ -53,7 +53,8 @@ The version lives in `package.json`. Releases are tag-driven:
 2. Commit and push the change.
 3. Push a tag named `v<version>` (for example `v1.0.1`).
 4. The **Release** workflow builds the AppImage, generates `SHA256SUMS`, and
-   attaches both to the GitHub release.
+   attaches both to the GitHub release. Release notes are generated from the
+   matching section of `CHANGELOG.md`.
 
 ## Questions
 

@@ -167,7 +167,8 @@ and `logs/soundbox.log`.
 
 Releases are automated. Update the version, move the changelog entry from
 `Unreleased`, commit, push a `v<version>` tag, and GitHub Actions builds the
-AppImage and attaches it (plus `SHA256SUMS`) to the release.
+AppImage and attaches it (plus `SHA256SUMS`) to the release. The release body is
+generated from that version's `CHANGELOG.md` section.
 
 ## Credits
 
