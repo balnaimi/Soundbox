@@ -6,6 +6,7 @@
   "nav": {
     "skip": "Skip to content",
     "primary": "Primary navigation",
+    "story": "Story",
     "features": "Features",
     "collections": "Collections",
     "screenshots": "Screenshots",
@@ -34,6 +35,17 @@
     "shotAlt": "Soundbox library in dark mode: a track list with the player bar and row actions.",
     "floatOne": "Copied to Road Trip",
     "floatTwo": "5 collections"
+  },
+  "story": {
+    "eyebrow": "A note from the maker",
+    "title": "Why I built Soundbox",
+    "quote": "The problem was never the listening. It was the collecting.",
+    "tagline": "Hear it. Love it. File it.",
+    "p1": "I have a library of more than 1,000 audio files spread across folders. What I always wanted was simple: keep the files I love together, in a collection of my own.",
+    "p2": "But every time something caught my ear, it turned into a small ritual: pause, check the filename, hunt through folders, find the file, copy it, put it in the right place, then go back to listening. I had stopped feeling like a listener; I had become a warehouse keeper.",
+    "p3": "And the bigger the library grew, the bigger that chore became. I looked for a tool that would let me do this while listening: hear a file, love it, send it to the folder I want. Maybe it exists; I just couldn't find it.",
+    "p4": "So I built Soundbox. It lets me enjoy my library and file away what I love without leaving the moment. I made it for myself, and I think it can help anyone with an audio library and a soft spot for collecting.",
+    "signature": "— balnaimi"
   },
   "features": {
     "eyebrow": "Features",

@@ -14,7 +14,64 @@ never overwritten.
 
 ![Soundbox library in light mode](docs/assets/screenshots/library-light.webp)
 
-## Why Soundbox
+## Why I built Soundbox
+
+I have a library of more than 1,000 audio files spread across folders. What I
+always wanted was simple: keep the files I love together, in a collection of my
+own.
+
+But every time something caught my ear, it turned into a small ritual: pause,
+check the filename, hunt through folders, find the file, copy it, put it in the
+right place, then go back to listening. I had stopped feeling like a listener; I
+had become a warehouse keeper.
+
+The problem was never the listening. It was the collecting. And the bigger the
+library grew, the bigger that chore became.
+
+I looked for a tool that would let me do this while listening: hear a file,
+love it, send it to the folder I want. Maybe it exists; I just couldn't find it.
+
+So I built Soundbox.
+
+It lets me enjoy my library and file away what I love without leaving the
+moment. I made it for myself, and I think it can help anyone with an audio
+library and a soft spot for collecting.
+
+*— balnaimi*
+
+**Hear it. Love it. File it.**
+
+<details dir="rtl" lang="ar">
+<summary>اقرأ القصة بالعربية</summary>
+
+لديّ مكتبة صوتية تضم أكثر من ألف ملف، موزعة على مجلدات كثيرة. وكانت لديّ رغبة
+بسيطة: أن أجمع بعض الملفات التي تعجبني في مجلد خاص بي.
+
+المشكلة أن الطريقة التي كنت أتبعها لم تكن عملية. كنت أشغّل مشغّل الصوت
+وأستمع، وإذا أعجبني ملف أوقفت التشغيل، وقرأت اسمه، وذهبت إلى المجلد، وبحثت عنه
+حتى وجدته، ونسخته، ووضعته في المكان الذي أريده، ثم عدت إلى الاستماع. أي أن كل
+مرة كانت: استماع، ثم رحلة بحث ونسخ، ثم عودة إلى الاستماع. بدأت أشعر بأنني لم
+أعد مستمعًا… بل أصبحت أمين مستودع.
+
+المشكلة لم تكن في الاستماع، بل في التجميع. وكلما كبرت المكتبة، كبر معها هذا
+التعب.
+
+فبحثت في الإنترنت عن برنامج يمنحني هذه البساطة: أن أستمع، ثم أضيف الملف الذي
+يعجبني إلى المجلد الذي أريده بضغطة زر. ربما يوجد حل مثل هذا، لكنني لم أجده.
+
+فقلت: حسنًا، سأصنعه بنفسي. ومن هنا جاء Soundbox.
+
+هو برنامج أستمع فيه إلى مكتبتي، فإذا أعجبني ملف أضفته إلى المكان الذي أريده
+دون أن أخرج من جو الاستماع. صنعته لنفسي أولًا، وأظنه يستحق أن يكون لكل شخص
+يملك مكتبة صوتية ويحب أن يجمع منها شيئًا خاصًا.
+
+— balnaimi
+
+**Soundbox: اسمع، أعجبك، ضعه في مكانه.**
+
+</details>
+
+## What it does
 
 - **Like and Dislike still work the way they should.** Rating a track copies it
   into the matching folder automatically. Un-rating removes only the copy
@@ -120,8 +177,9 @@ files:
 - `src/shared/locales/en.json`
 - `src/shared/locales/ar.json`
 
-The main process and the renderer both read those files. Arabic copy lives only
-in the Arabic locale files; it is not embedded in source code or comments.
+The main process and the renderer both read those files. In the app, Arabic
+copy lives only in the Arabic locale files; it is not embedded in source code
+or comments.
 
 The website has the same layout:
 
