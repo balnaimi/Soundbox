@@ -7,6 +7,13 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Undo after a send: when new files are added to one or more collections, the
+  toast offers an Undo action. It removes only those freshly added copies and
+  their history rows; files that changed or were overwritten in the meantime
+  are left alone. The undo token is kept in memory for a short time.
+
 ## [1.1.0] - 2026-12-18
 
 ### Added

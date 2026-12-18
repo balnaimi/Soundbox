@@ -18,7 +18,8 @@ import type {
   SendResult,
   ThemePreference,
   ToggleResult,
-  Track
+  Track,
+  UndoResult
 } from '../shared/types'
 import {
   loadCollectionCopies,
@@ -64,6 +65,7 @@ import {
   summarizeCollections,
   validateCollection
 } from './collections'
+import { UndoStore, applyUndoBatches, type UndoEntry } from './undo'
 
 /**
  * A track handed over from the renderer is untrusted input: it decides where an
@@ -88,6 +90,8 @@ const ratingIo: RatingIo = {
     else await saveDisliked(tracks)
   }
 }
+
+const undoStore = new UndoStore()
 
 /**
  * Rating, exporting, collection edits and copy history all rewrite shared
@@ -976,18 +980,46 @@ function registerIpc(): void {
           else invalid++
         }
         reportSendProgress({ collectionId: id, done: 0, total: valid.length })
-        const { result, copies: updatedCopies } = await sendTracksToCollection(
-          collection,
-          valid,
-          copies,
-          {
-            copy: copyTrackToCollection,
-            onProgress: (done, total) => reportSendProgress({ collectionId: id, done, total })
-          }
-        )
+        const {
+          result,
+          copies: updatedCopies,
+          created,
+          overwritten
+        } = await sendTracksToCollection(collection, valid, copies, {
+          copy: copyTrackToCollection,
+          onProgress: (done, total) => reportSendProgress({ collectionId: id, done, total })
+        })
         result.failed += invalid
         if (result.copied + result.alreadyThere > 0) {
           await saveCollectionCopies(updatedCopies)
+        }
+        if (
+          created.length > 0 &&
+          overwritten === 0 &&
+          created.every((copy) => !copy.hadPrevious)
+        ) {
+          const entries: UndoEntry[] = []
+          for (const copy of created) {
+            try {
+              const stat = await fs.stat(copy.exportedPath)
+              if (stat.isFile()) {
+                entries.push({
+                  collectionId: copy.collectionId,
+                  trackPath: copy.trackPath,
+                  exportedPath: copy.exportedPath,
+                  copiedAt: copy.copiedAt,
+                  size: stat.size,
+                  mtimeMs: stat.mtimeMs
+                })
+              }
+            } catch {
+              // If a just-created file cannot be inspected, do not offer undo.
+            }
+          }
+          if (entries.length === created.length && entries.length > 0) {
+            const undoId = undoStore.register(entries)
+            if (undoId) result.undoId = undoId
+          }
         }
         return result
       } catch (err) {
@@ -999,6 +1031,31 @@ function registerIpc(): void {
           // when the run ended early with an error.
           reportSendProgress({ collectionId: id, done: 0, total: 0 })
         }
+      }
+    })
+  )
+
+  ipcMain.handle('collections:undoSend', (_e, ids: unknown): Promise<UndoResult> =>
+    inTaskQueue(async (): Promise<UndoResult> => {
+      const tokens = Array.isArray(ids)
+        ? ids
+            .filter((id): id is string => typeof id === 'string' && id.length > 0)
+            .slice(0, 50)
+        : []
+      if (tokens.length === 0) return { removed: 0, skipped: 0, error: null }
+      try {
+        const batches = undoStore.take(tokens)
+        if (batches.length === 0) return { removed: 0, skipped: 0, error: null }
+        const [collections, copies] = await Promise.all([
+          loadCollections(),
+          loadCollectionCopies()
+        ])
+        const undone = await applyUndoBatches(batches, collections, copies)
+        if (undone.changed) await saveCollectionCopies(undone.copies)
+        return undone.result
+      } catch (err) {
+        log.error('collections', 'could not undo copied tracks', err)
+        return { removed: 0, skipped: 0, error: String(err) }
       }
     })
   )

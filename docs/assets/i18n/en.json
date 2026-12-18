@@ -54,7 +54,7 @@
     "oneTitle": "Like & Dislike, handled",
     "oneText": "Rate a track and its copy is filed into your liked or disliked folder automatically. Un-rate it and Soundbox removes only the copy it made.",
     "twoTitle": "Collections without limits",
-    "twoText": "Add as many named destination folders as you need. Send the playing track, selected rows, or a whole batch to one — or several — collections at once.",
+    "twoText": "Add as many named destination folders as you need. Send the playing track, selected rows, or a whole batch to one — or several — collections at once. Undo in the toast removes newly added copies.",
     "threeTitle": "Your folder structure, kept",
     "threeText": "Every copy mirrors the folders under your music library, so albums, artists and projects stay together on the USB stick or drive.",
     "fourTitle": "Originals stay safe",

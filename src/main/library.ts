@@ -466,6 +466,8 @@ export interface CopyOutcome {
   status: CopyStatus
   path: string | null
   error?: string
+  /** True only when this call created a destination that did not exist before. */
+  created?: boolean
 }
 
 /**
@@ -500,10 +502,10 @@ export async function copyTrackToCollection(
       }
       await fs.mkdir(path.dirname(dest), { recursive: true })
       await fs.copyFile(track.path, dest)
-      return { status: 'copied', path: dest }
+      return { status: 'copied', path: dest, created: false }
     }
     await copyTrackToDestination(track, destinationDir, false)
-    return { status: 'copied', path: dest }
+    return { status: 'copied', path: dest, created: true }
   } catch (err) {
     return { status: 'failed', path: null, error: String(err) }
   }

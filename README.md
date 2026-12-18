@@ -78,8 +78,9 @@ library and a soft spot for collecting.
   Soundbox made.
 - **Collections, without limits.** Add a destination folder, give it a name, and
   copy the playing track, selected rows, or a whole batch into one — or several —
-  collections at once. This is the new way to split one library across five — or
-  fifty — categories.
+  collections at once. A brief Undo in the toast removes newly added copies if
+  you change your mind. This is the new way to split one library across five —
+  or fifty — categories.
 - **Folder structure preserved.** Every copy mirrors the subfolders under your
   library, so albums, artists, and projects stay together on a USB stick or
   drive.
@@ -138,7 +139,9 @@ launch AppImage files. If it is not installed, run the file with
 3. While a track is playing, use **Copy to** in the player dock, or select rows
    in the library and choose **Copy to…**. Choose one or more collections in the
    dialog.
-4. Each collection card shows how many tracks have been sent and keeps a copy
+4. The toast after a copy offers **Undo** for a few seconds. Undo removes only
+   the files that action added, and leaves anything that changed since.
+5. Each collection card shows how many tracks have been sent and keeps a copy
    history. Its folder stays in your control; removing a collection does not
    touch the files.
 

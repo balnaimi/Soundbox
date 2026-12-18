@@ -15,7 +15,8 @@ import {
   trackByline,
   trackMatchesSearch,
   trackTitle,
-  tailPath
+  tailPath,
+  undoIdsForSendResults
 } from '../src/renderer/src/lib'
 import type { SendResult } from '../src/shared/types'
 
@@ -115,6 +116,34 @@ describe('send result summary', () => {
       destinationMissing: 1,
       errors: 1
     })
+  })
+
+  it('offers undo only when every new copy can be removed', () => {
+    const base = {
+      collectionId: 'a',
+      copied: 0,
+      alreadyThere: 0,
+      conflicts: 0,
+      failed: 0,
+      missingSource: 0,
+      destinationMissing: false,
+      error: null
+    }
+    expect(undoIdsForSendResults([{ ...base, copied: 1, undoId: 'first' }])).toEqual([
+      'first'
+    ])
+    expect(
+      undoIdsForSendResults([
+        { ...base, alreadyThere: 2 },
+        { ...base, collectionId: 'b', copied: 2, undoId: 'second' }
+      ])
+    ).toEqual(['second'])
+    expect(
+      undoIdsForSendResults([
+        { ...base, copied: 1 },
+        { ...base, collectionId: 'b', copied: 0, undoId: 'second' }
+      ])
+    ).toEqual([])
   })
 })
 

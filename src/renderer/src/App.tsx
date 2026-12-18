@@ -38,7 +38,8 @@ import {
   isCarFriendlyAudio,
   summarizeSendResults,
   trackArtist,
-  trackTitle
+  trackTitle,
+  undoIdsForSendResults
 } from './lib'
 
 const RESUME_KEY = 'soundbox.resume.v1'
@@ -659,6 +660,31 @@ export default function App() {
     [baseDir, disliked.length, guard, liked.length, notify, refresh, scan, t]
   )
 
+  const undoCollectionSends = useCallback(
+    async (undoIds: string[]): Promise<void> => {
+      if (undoIds.length === 0) return
+      try {
+        const res = await window.api.undoCollectionSend(undoIds)
+        if (res.error) {
+          notify(t('send.undoFailed'), 'error')
+          return
+        }
+        await refresh()
+        if (res.removed === 0) {
+          notify(t('send.undoNothing'), 'error')
+        } else if (res.skipped > 0) {
+          notify(t('send.undoPartial', { removed: res.removed, kept: res.skipped }))
+        } else {
+          notify(t('send.undoDone', { count: res.removed }))
+        }
+      } catch (err) {
+        console.error(err)
+        notify(t('send.undoFailed'), 'error')
+      }
+    },
+    [notify, refresh, t]
+  )
+
   const sendTracksToCollection = useCallback(
     async (collectionId: string, list: Track[]): Promise<void> => {
       const collection = collections.find((entry) => entry.id === collectionId)
@@ -726,7 +752,19 @@ export default function App() {
           if (res.copied === 0 && res.alreadyThere === 0) kind = 'error'
         }
         if (res.copied + res.alreadyThere > 0) await refresh()
-        notify(message, kind)
+        const undoIds = undoIdsForSendResults([res])
+        notify(
+          message,
+          kind,
+          undoIds.length > 0
+            ? {
+                label: t('common.undo'),
+                run: () => {
+                  void undoCollectionSends(undoIds)
+                }
+              }
+            : undefined
+        )
       } catch (err) {
         console.error(err)
         notify(t('send.error', { name: collection.name }), 'error')
@@ -734,7 +772,7 @@ export default function App() {
         setSendProgress(null)
       }
     },
-    [collections, notify, refresh, t]
+    [collections, notify, refresh, t, undoCollectionSends]
   )
 
   const sendTracksToCollections = useCallback(
@@ -789,7 +827,19 @@ export default function App() {
         }
         const message = parts.join(' · ') || t('send.noTracks')
         const kind = summary.copied + summary.alreadyThere > 0 ? 'ok' : 'error'
-        notify(message, kind)
+        const undoIds = undoIdsForSendResults(results)
+        notify(
+          message,
+          kind,
+          undoIds.length > 0
+            ? {
+                label: t('common.undo'),
+                run: () => {
+                  void undoCollectionSends(undoIds)
+                }
+              }
+            : undefined
+        )
       } catch (err) {
         console.error(err)
         notify(t('errors.generic'), 'error')
@@ -797,7 +847,7 @@ export default function App() {
         setSendProgress(null)
       }
     },
-    [notify, refresh, sendTracksToCollection, t]
+    [notify, refresh, sendTracksToCollection, t, undoCollectionSends]
   )
 
   const saveCollection = useCallback(

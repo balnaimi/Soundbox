@@ -15,6 +15,7 @@ import type {
   ThemePreference,
   ToggleResult,
   Track,
+  UndoResult,
   UpdateInfo
 } from '../shared/types'
 
@@ -69,6 +70,8 @@ const api = {
     ipcRenderer.invoke('collections:copies', id),
   sendToCollection: (id: string, tracks: Track[]): Promise<SendResult> =>
     ipcRenderer.invoke('collections:send', id, tracks),
+  undoCollectionSend: (ids: string[]): Promise<UndoResult> =>
+    ipcRenderer.invoke('collections:undoSend', ids),
   onSendProgress: (cb: (progress: SendProgress) => void): (() => void) => {
     const listener = (_e: unknown, progress: SendProgress): void => cb(progress)
     ipcRenderer.on('send:progress', listener)

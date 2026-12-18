@@ -129,11 +129,16 @@ describe('sending tracks to a collection', () => {
     const target = collection()
     const progress: Array<[number, number]> = []
 
-    const { result, copies } = await sendTracksToCollection(target, [track], [], {
-      copy: copyTrackToCollection,
-      onProgress: (done, total) => progress.push([done, total]),
-      now: () => 5000
-    })
+    const { result, copies, created, overwritten } = await sendTracksToCollection(
+      target,
+      [track],
+      [],
+      {
+        copy: copyTrackToCollection,
+        onProgress: (done, total) => progress.push([done, total]),
+        now: () => 5000
+      }
+    )
 
     expect(result).toMatchObject({ copied: 1, alreadyThere: 0, conflicts: 0, failed: 0 })
     expect(progress).toEqual([[1, 1]])
@@ -144,6 +149,15 @@ describe('sending tracks to a collection', () => {
       exportedPath: join(target.path, 'Artist/Album/song.mp3'),
       copiedAt: 5000
     })
+    expect(created).toHaveLength(1)
+    expect(created[0]).toMatchObject({
+      collectionId: 'road',
+      trackPath: track.path,
+      exportedPath: join(target.path, 'Artist/Album/song.mp3'),
+      copiedAt: 5000,
+      hadPrevious: false
+    })
+    expect(overwritten).toBe(0)
   })
 
   it('reports already-copied files without duplicating history', async () => {
@@ -157,6 +171,7 @@ describe('sending tracks to a collection', () => {
     })
     expect(second.result.alreadyThere).toBe(1)
     expect(second.copies).toHaveLength(1)
+    expect(second.created).toEqual([])
   })
 
   it('refreshes a previously created copy when the source changed', async () => {
@@ -174,6 +189,25 @@ describe('sending tracks to a collection', () => {
     expect(second.result.copied).toBe(1)
     expect(second.result.conflicts).toBe(0)
     expect(second.copies).toHaveLength(1)
+    expect(second.created).toEqual([])
+    expect(second.overwritten).toBe(1)
+  })
+
+  it('marks a recreated file as having older history', async () => {
+    const track = makeTrack('Artist/song.mp3')
+    const target = collection()
+    const first = await sendTracksToCollection(target, [track], [], {
+      copy: copyTrackToCollection
+    })
+    rmSync(first.created[0].exportedPath)
+    const second = await sendTracksToCollection(target, [track], first.copies, {
+      copy: copyTrackToCollection
+    })
+
+    expect(second.result.copied).toBe(1)
+    expect(second.created).toHaveLength(1)
+    expect(second.created[0].hadPrevious).toBe(true)
+    expect(second.overwritten).toBe(0)
   })
 
   it('does not overwrite a different file it did not copy', async () => {

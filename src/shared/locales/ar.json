@@ -228,6 +228,10 @@
       "errors": "فشل النسخ إلى {{count}} مجموعة"
     },
     "progress": "جارٍ النسخ {{done}} من {{total}} إلى {{name}}",
+    "undoDone": "أُزيلت النسخ التي أُضيفت: {{count}}",
+    "undoPartial": "أُزيلت {{removed}} نسخة · أُبقيت {{kept}} ملفات تغيّرت",
+    "undoNothing": "تعذّر التراجع عن أي نسخة",
+    "undoFailed": "تعذّر التراجع عن النسخة",
     "noTracks": "لا توجد ملفات للنسخ."
   },
   "player": {

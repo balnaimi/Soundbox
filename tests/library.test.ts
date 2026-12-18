@@ -140,10 +140,12 @@ describe('copying into collections', () => {
 
     const first = await copyTrackToCollection(track, dest, false)
     expect(first.status).toBe('copied')
+    expect(first.created).toBe(true)
     expect(existsSync(first.path as string)).toBe(true)
 
     const again = await copyTrackToCollection(track, dest, false)
     expect(again.status).toBe('already')
+    expect(again.created).toBeUndefined()
 
     writeFileSync(join(dest, 'Artist/song.mp3'), 'other')
     const conflict = await copyTrackToCollection(track, dest, false)
@@ -151,6 +153,7 @@ describe('copying into collections', () => {
 
     const replaced = await copyTrackToCollection(track, dest, true)
     expect(replaced.status).toBe('copied')
+    expect(replaced.created).toBe(false)
     expect(readFileSync(join(dest, 'Artist/song.mp3'), 'utf8')).toBe('one')
   })
 

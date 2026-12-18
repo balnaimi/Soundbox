@@ -228,6 +228,10 @@
       "errors": "{{count}} collection failed"
     },
     "progress": "Copying {{done}} of {{total}} to {{name}}",
+    "undoDone": "Removed newly added copies: {{count}}",
+    "undoPartial": "Removed {{removed}} copies · kept {{kept}} changed files",
+    "undoNothing": "Nothing could be undone",
+    "undoFailed": "Could not undo the copy",
     "noTracks": "No tracks to copy."
   },
   "player": {

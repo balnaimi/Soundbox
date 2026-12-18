@@ -156,6 +156,17 @@ export interface SendResult {
   missingSource: number
   destinationMissing: boolean
   error: string | null
+  /**
+   * Present when every new file from this call can be removed again. The main
+   * process keeps the exact paths and never accepts paths from the renderer.
+   */
+  undoId?: string
+}
+
+export interface UndoResult {
+  removed: number
+  skipped: number
+  error: string | null
 }
 
 export interface SendProgress {

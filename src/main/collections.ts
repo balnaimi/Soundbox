@@ -68,6 +68,23 @@ export interface SendTracksOptions {
   now?: () => number
 }
 
+export interface CreatedSendCopy {
+  collectionId: string
+  trackPath: string
+  exportedPath: string
+  copiedAt: number
+  /** An older history row existed even though the file itself was missing. */
+  hadPrevious: boolean
+}
+
+export interface SendTracksOutcome {
+  result: SendResult
+  copies: CollectionCopy[]
+  created: CreatedSendCopy[]
+  /** Existing app-owned files that were refreshed from a changed source. */
+  overwritten: number
+}
+
 /**
  * Copy tracks into one collection, updating its history. The caller persists
  * the returned copy list once at the end, so a long batch only writes once.
@@ -77,7 +94,7 @@ export async function sendTracksToCollection(
   tracks: Track[],
   existingCopies: CollectionCopy[],
   options: SendTracksOptions
-): Promise<{ result: SendResult; copies: CollectionCopy[] }> {
+): Promise<SendTracksOutcome> {
   const result: SendResult = {
     collectionId: collection.id,
     copied: 0,
@@ -89,6 +106,8 @@ export async function sendTracksToCollection(
     error: null
   }
   const copies = [...existingCopies]
+  const created: CreatedSendCopy[] = []
+  let overwritten = 0
   const now = options.now ?? Date.now
 
   for (let i = 0; i < tracks.length; i++) {
@@ -114,6 +133,7 @@ export async function sendTracksToCollection(
     else result.failed++
 
     if ((outcome.status === 'copied' || outcome.status === 'already') && outcome.path) {
+      const copiedAt = now()
       const record: CollectionCopy = {
         collectionId: collection.id,
         trackPath: track.path,
@@ -122,19 +142,32 @@ export async function sendTracksToCollection(
         name: track.name,
         fileName: track.fileName,
         folderName: track.folderName,
-        copiedAt: now()
+        copiedAt
       }
       const index = copies.findIndex(
         (copy) => copy.collectionId === collection.id && copy.trackPath === track.path
       )
       if (index >= 0) copies[index] = record
       else copies.push(record)
+      if (outcome.status === 'copied') {
+        if (outcome.created) {
+          created.push({
+            collectionId: collection.id,
+            trackPath: track.path,
+            exportedPath: outcome.path,
+            copiedAt,
+            hadPrevious: previous != null
+          })
+        } else {
+          overwritten++
+        }
+      }
     }
 
     options.onProgress?.(i + 1, tracks.length)
   }
 
-  return { result, copies }
+  return { result, copies, created, overwritten }
 }
 
 export function collectionCopyKey(copy: CollectionCopy): string {

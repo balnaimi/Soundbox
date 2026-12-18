@@ -250,6 +250,17 @@ export function summarizeSendResults(results: SendResult[]): SendSummary {
 }
 
 /**
+ * Opaque undo tokens for one send action. If any new copy in the action could
+ * not be removed again, the whole action is treated as non-undoable.
+ */
+export function undoIdsForSendResults(results: SendResult[]): string[] {
+  if (results.some((result) => result.copied > 0 && !result.undoId)) return []
+  return results
+    .map((result) => result.undoId)
+    .filter((id): id is string => Boolean(id))
+}
+
+/**
  * Group tracks that share a title across different folders, which is what the
  * Duplicates page promises. Several formats of the same song in one folder are
  * not reported.
