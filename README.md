@@ -191,7 +191,7 @@ descriptions, and every translated label.
 
 ## Development
 
-Requirements: Node.js 22.12 or newer and npm.
+Requirements: Node.js 26 or newer and npm.
 
 ```bash
 npm install

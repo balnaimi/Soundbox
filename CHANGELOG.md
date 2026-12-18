@@ -10,6 +10,16 @@ and this project follows [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - Added the story behind Soundbox to the README and the bilingual website.
+- Refreshed dependencies and development tooling to the latest stable releases:
+  Electron 45.8.2, React 19.3.1, Vite 8.4.4, electron-vite 6.0.0, TypeScript
+  7.1.2, Vitest 5.1.2, music-metadata 13.6.1, i18next 27.2.15, and
+  react-i18next 18.0.3.
+- Updated the supporting toolchain as well: `@testing-library/jest-dom` 8.0.0,
+  `@vitejs/plugin-react` 6.3.1, `@vitest/coverage-v8` 5.1.2, `lucide-react`
+  1.94.0, `jsdom` 31.3.0, and `@types/node` 26.6.12.
+- Build and test configuration files are now ESM `.mts` files, ready for Vite's
+  native config loader.
+- Development now targets Node.js 26 LTS.
 
 ## [1.0.0] - 2026-12-17
 

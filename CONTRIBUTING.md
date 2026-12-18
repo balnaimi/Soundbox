@@ -4,7 +4,7 @@ Thanks for taking the time to help Soundbox.
 
 ## Getting set up
 
-Requirements: Node.js 22.12 or newer and npm.
+Requirements: Node.js 26 or newer and npm.
 
 ```bash
 npm install
