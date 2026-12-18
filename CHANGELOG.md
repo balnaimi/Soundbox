@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-18
+
 ### Added
 
 - Undo after a send: when new files are added to one or more collections, the
