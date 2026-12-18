@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-18
+
 ### Changed
 
 - Added the story behind Soundbox to the README and the bilingual website.
