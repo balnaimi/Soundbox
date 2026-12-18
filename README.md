@@ -7,10 +7,10 @@
 
 A desktop audio player for Linux that treats folders as first-class citizens.
 
-Soundbox scans a music folder, plays every track in one queue, and lets you copy
-tracks into **Like**, **Dislike**, and as many named **Collections** as you need.
-Copies keep their original folder structure, and existing unrelated files are
-never overwritten.
+Soundbox scans a music folder, reads embedded tags and cover art, plays every
+track in one queue, and lets you copy tracks into **Like**, **Dislike**, and as
+many named **Collections** as you need. Copies keep their original folder
+structure, and existing unrelated files are never overwritten.
 
 ![Soundbox library in light mode](docs/assets/screenshots/library-light.webp)
 
@@ -77,16 +77,21 @@ library and a soft spot for collecting.
   into the matching folder automatically. Un-rating removes only the copy
   Soundbox made.
 - **Collections, without limits.** Add a destination folder, give it a name, and
-  copy the playing track, selected rows, or a whole batch into it. This is the
-  new way to split one library across five — or fifty — categories.
+  copy the playing track, selected rows, or a whole batch into one — or several —
+  collections at once. This is the new way to split one library across five — or
+  fifty — categories.
 - **Folder structure preserved.** Every copy mirrors the subfolders under your
   library, so albums, artists, and projects stay together on a USB stick or
   drive.
+- **Reads tags and cover art.** Embedded title, artist, album, genre, year and
+  cover art are cached and shown in the library, player, queue, and copy dialog.
+  Search and sorting understand the tags.
 - **Your originals are protected.** Conflicts are reported instead of
   overwritten. Moving an original to the trash requires a byte-for-byte verified
   copy first.
-- **Made for large libraries.** Rescans only measure changed files, the list
-  loads as you scroll, and search is tolerant of Arabic spelling variants.
+- **Made for large libraries.** Rescans only re-read files that changed, cached
+  tags and covers avoid extra work, and search is tolerant of Arabic spelling
+  variants.
 - **Offline-first.** No account, no cloud, no telemetry. Files stay on your
   machine.
 
@@ -131,7 +136,8 @@ launch AppImage files. If it is not installed, run the file with
 1. Open **Collections** and choose **New collection**.
 2. Pick a destination folder and give it a short name.
 3. While a track is playing, use **Copy to** in the player dock, or select rows
-   in the library and choose **Copy to…**.
+   in the library and choose **Copy to…**. Choose one or more collections in the
+   dialog.
 4. Each collection card shows how many tracks have been sent and keeps a copy
    history. Its folder stays in your control; removing a collection does not
    touch the files.
@@ -219,7 +225,7 @@ scripts/            Icon and release helpers
 The app stores its data in Electron's user-data folder (on Linux usually
 `~/.config/soundbox`): `settings.json`, `liked.json`, `disliked.json`,
 `collections.json`, `collection-copies.json`, `folders.json`, `metadata.json`,
-and `logs/soundbox.log`.
+`covers/` (cached album art), and `logs/soundbox.log`.
 
 ### Release process
 

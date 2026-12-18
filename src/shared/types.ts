@@ -2,6 +2,15 @@ export type Language = 'en' | 'ar'
 
 export type ThemePreference = 'system' | 'light' | 'dark'
 
+/** Audio tags embedded in a file, when they are available. */
+export interface TrackTags {
+  title?: string
+  artist?: string
+  album?: string
+  genre?: string
+  year?: number
+}
+
 /** A named destination folder created by the user. */
 export interface Collection {
   id: string
@@ -50,6 +59,10 @@ export interface Track {
   size: number
   duration: number
   mtime: number
+  /** Embedded title, artist and album information, when present. */
+  tags?: TrackTags
+  /** Content-addressed cover image key served by the main process. */
+  coverKey?: string
   /** Destination folder this track was exported to, when it was rated. */
   exportedDir?: string
   /** Exact file this app created for the track; only this path may be deleted. */

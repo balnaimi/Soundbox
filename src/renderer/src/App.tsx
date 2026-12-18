@@ -8,6 +8,7 @@ import type {
   ExportResult,
   Language,
   SendProgress,
+  SendResult,
   ThemePreference,
   ToggleResult,
   Track
@@ -34,7 +35,10 @@ import {
   computeFolders,
   filterByFolder,
   formatBytes,
-  isCarFriendlyAudio
+  isCarFriendlyAudio,
+  summarizeSendResults,
+  trackArtist,
+  trackTitle
 } from './lib'
 
 const RESUME_KEY = 'soundbox.resume.v1'
@@ -733,6 +737,69 @@ export default function App() {
     [collections, notify, refresh, t]
   )
 
+  const sendTracksToCollections = useCallback(
+    async (collectionIds: string[], list: Track[]): Promise<void> => {
+      if (collectionIds.length === 0) {
+        notify(t('collections.errors.not-found'), 'error')
+        return
+      }
+      if (collectionIds.length === 1) {
+        await sendTracksToCollection(collectionIds[0], list)
+        return
+      }
+      if (list.length === 0) {
+        notify(t('send.noTracks'), 'error')
+        return
+      }
+      try {
+        const results: SendResult[] = []
+        for (const id of collectionIds) {
+          results.push(await window.api.sendToCollection(id, list))
+        }
+        const summary = summarizeSendResults(results)
+        if (summary.copied + summary.alreadyThere > 0) await refresh()
+        const parts: string[] = []
+        if (summary.copied > 0) {
+          parts.push(
+            t('send.resultsMany', {
+              count: summary.copied,
+              collections: summary.copiedCollections
+            })
+          )
+        }
+        if (summary.alreadyThere > 0) {
+          parts.push(t('send.results.already', { count: summary.alreadyThere }))
+        }
+        if (summary.conflicts > 0) {
+          parts.push(t('send.results.conflicts', { count: summary.conflicts }))
+        }
+        if (summary.missingSource > 0) {
+          parts.push(t('send.results.missing', { count: summary.missingSource }))
+        }
+        if (summary.failed > 0) {
+          parts.push(t('send.results.failed', { count: summary.failed }))
+        }
+        if (summary.destinationMissing > 0) {
+          parts.push(
+            t('send.results.missingDestination', { count: summary.destinationMissing })
+          )
+        }
+        if (summary.errors > 0) {
+          parts.push(t('send.results.errors', { count: summary.errors }))
+        }
+        const message = parts.join(' · ') || t('send.noTracks')
+        const kind = summary.copied + summary.alreadyThere > 0 ? 'ok' : 'error'
+        notify(message, kind)
+      } catch (err) {
+        console.error(err)
+        notify(t('errors.generic'), 'error')
+      } finally {
+        setSendProgress(null)
+      }
+    },
+    [notify, refresh, sendTracksToCollection, t]
+  )
+
   const saveCollection = useCallback(
     async (name: string, path: string): Promise<CollectionSaveResult> => {
       if (!collectionDialog) return { ok: false, error: 'not-found' }
@@ -936,7 +1003,7 @@ export default function App() {
     baseDir,
     folderFilter,
     trackPath: currentTrack?.path ?? '',
-    trackName: currentTrack?.name ?? '',
+    trackName: currentTrack ? trackTitle(currentTrack) : '',
     folderName: currentTrack?.folderName ?? '',
     position: currentTime,
     shuffle
@@ -1138,8 +1205,8 @@ export default function App() {
   useEffect(() => {
     void window.api
       .updateMpris({
-        title: currentTrack?.name ?? '',
-        artist: currentTrack?.folderName ?? '',
+        title: currentTrack ? trackTitle(currentTrack) : '',
+        artist: (currentTrack && trackArtist(currentTrack)) || currentTrack?.folderName || '',
         lengthSeconds: duration,
         playing: isPlaying
       })
@@ -1356,10 +1423,10 @@ export default function App() {
           tracks={sendDialogTracks}
           collections={collections}
           onClose={() => setSendDialogTracks(null)}
-          onSend={(collectionId) => {
+          onSend={(collectionIds) => {
             const pending = sendDialogTracks
             setSendDialogTracks(null)
-            void sendTracksToCollection(collectionId, pending)
+            void sendTracksToCollections(collectionIds, pending)
           }}
           onNewCollection={() => {
             const pending = sendDialogTracks

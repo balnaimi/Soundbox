@@ -8,7 +8,11 @@ import type {
   ThemePreference,
   Track
 } from '../shared/types'
-import type { DurationCacheEntry } from './library'
+import {
+  cleanTrackTags,
+  isCoverCacheKey,
+  type DurationCacheEntry
+} from './library'
 import { log } from './logger'
 import { getDataDir } from './paths'
 
@@ -184,7 +188,7 @@ export async function saveKnownFolders(folders: KnownFolder[]): Promise<void> {
   }
 }
 
-/** Durations measured by earlier scans, so a rescan only parses what changed. */
+/** Metadata measured by earlier scans, so a rescan only parses what changed. */
 export async function loadMetadataCache(): Promise<Record<string, DurationCacheEntry>> {
   try {
     const raw = await fs.readFile(metadataPath(), 'utf8')
@@ -198,7 +202,21 @@ export async function loadMetadataCache(): Promise<Record<string, DurationCacheE
         typeof entry.mtime === 'number' &&
         typeof entry.duration === 'number'
       ) {
-        out[key] = { size: entry.size, mtime: entry.mtime, duration: entry.duration }
+        const cached: DurationCacheEntry = {
+          size: entry.size,
+          mtime: entry.mtime,
+          duration: entry.duration
+        }
+        if (
+          typeof entry.metadataVersion === 'number' &&
+          Number.isFinite(entry.metadataVersion)
+        ) {
+          cached.metadataVersion = entry.metadataVersion
+        }
+        const tags = cleanTrackTags(entry.tags)
+        if (tags) cached.tags = tags
+        if (isCoverCacheKey(entry.coverKey)) cached.coverKey = entry.coverKey
+        out[key] = cached
       }
     }
     return out
@@ -292,6 +310,10 @@ function normalizeTracks(value: unknown, keepExports: boolean): Track[] {
     if (typeof entry.duration !== 'number' || !Number.isFinite(entry.duration)) {
       entry.duration = 0
     }
+    const tags = cleanTrackTags(entry.tags)
+    if (tags) entry.tags = tags
+    else delete entry.tags
+    if (!isCoverCacheKey(entry.coverKey)) delete entry.coverKey
     return entry
   })
 }

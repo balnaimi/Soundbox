@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { ListMusic, Play, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Track } from '../../../shared/types'
-import { formatTime } from '../lib'
+import { formatTime, trackByline, trackTitle } from '../lib'
 import Artwork from './Artwork'
 
 interface Props {
@@ -72,32 +72,38 @@ export default function QueueDrawer({ upcoming, onClose, onPlay }: Props) {
           </div>
         ) : (
           <div className="queue-list">
-            {upcoming.map((track, index) => (
-              <button
-                type="button"
-                className="queue-item"
-                key={`${track.path}:${index}`}
-                onClick={() => {
-                  onPlay(track.path)
-                  onClose()
-                }}
-              >
-                <span className="queue-index">{String(index + 1).padStart(2, '0')}</span>
-                <Artwork
-                  seed={`${track.name}|${track.folderName}`}
-                  label={track.name}
-                  size="sm"
-                />
-                <span className="queue-item-copy">
-                  <span className="queue-name">{track.name}</span>
-                  <span className="queue-folder">{track.folderName}</span>
-                </span>
-                <span className="queue-time">
-                  {track.duration > 0 ? formatTime(track.duration) : '—'}
-                </span>
-                <Play size={15} className="queue-play" fill="currentColor" />
-              </button>
-            ))}
+            {upcoming.map((track, index) => {
+              const title = trackTitle(track)
+              return (
+                <button
+                  type="button"
+                  className="queue-item"
+                  key={`${track.path}:${index}`}
+                  onClick={() => {
+                    onPlay(track.path)
+                    onClose()
+                  }}
+                >
+                  <span className="queue-index">{String(index + 1).padStart(2, '0')}</span>
+                  <Artwork
+                    seed={`${track.name}|${track.folderName}`}
+                    label={title}
+                    cover={track.coverKey}
+                    size="sm"
+                  />
+                  <span className="queue-item-copy">
+                    <span className="queue-name">{title}</span>
+                    <span className="queue-folder">
+                      {trackByline(track) || track.folderName}
+                    </span>
+                  </span>
+                  <span className="queue-time">
+                    {track.duration > 0 ? formatTime(track.duration) : '—'}
+                  </span>
+                  <Play size={15} className="queue-play" fill="currentColor" />
+                </button>
+              )
+            })}
           </div>
         )}
       </aside>

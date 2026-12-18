@@ -55,6 +55,7 @@ import { checkForUpdates } from './updates'
 import { updateMpris } from './mpris'
 import { getLogFilePath, log } from './logger'
 import { rebindFolder, rememberFolder } from './folders'
+import { getCoverCacheDir } from './paths'
 import { setMainLanguage, t as mt } from './i18n'
 import {
   MAX_COLLECTION_NAME,
@@ -384,7 +385,8 @@ function registerIpc(): void {
         settings.dislikeDir,
         ...collections.map((collection) => collection.path)
       ],
-      cache
+      cache,
+      coverDir: getCoverCacheDir()
     })
     if (cache.dirty) await saveMetadataCache(cache.entries)
     return tracks

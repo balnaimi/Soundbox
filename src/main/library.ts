@@ -1,7 +1,8 @@
+import { createHash } from 'crypto'
 import { promises as fs, type Stats } from 'fs'
 import path from 'path'
 import { parseFile } from 'music-metadata'
-import type { Track } from '../shared/types'
+import type { Track, TrackTags } from '../shared/types'
 
 export const AUDIO_EXTENSIONS = new Set([
   '.mp3',
@@ -18,11 +19,145 @@ export function isAudioFile(fileName: string): boolean {
   return AUDIO_EXTENSIONS.has(path.extname(fileName).toLowerCase())
 }
 
-/** A file's duration as measured before, keyed by its size and mtime. */
+/** A file's scanned metadata, keyed by its size and mtime. */
 export interface DurationCacheEntry {
   size: number
   mtime: number
   duration: number
+  /** Version of the tag and cover extraction shape. Older entries are re-read. */
+  metadataVersion?: number
+  tags?: TrackTags
+  coverKey?: string
+}
+
+export const METADATA_CACHE_VERSION = 2
+
+const MAX_TAG_LENGTH = 500
+const MAX_COVER_BYTES = 12 * 1024 * 1024
+const COVER_KEY_PATTERN = /^[a-f0-9]{40}\.(jpg|jpeg|png|webp|gif|bmp|avif)$/
+
+function cleanTagText(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined
+  const text = value.replace(/\s+/g, ' ').trim()
+  return text ? text.slice(0, MAX_TAG_LENGTH) : undefined
+}
+
+/**
+ * Keep only supported tag fields, with trimmed text and a bounded length.
+ * The same check is used when reading a cached metadata file or a backup.
+ */
+export function cleanTrackTags(value: unknown): TrackTags | undefined {
+  if (!value || typeof value !== 'object') return undefined
+  const raw = value as Partial<Record<keyof TrackTags, unknown>>
+  const tags: TrackTags = {}
+  const title = cleanTagText(raw.title)
+  const artist = cleanTagText(raw.artist)
+  const album = cleanTagText(raw.album)
+  const genre = cleanTagText(raw.genre)
+  if (title) tags.title = title
+  if (artist) tags.artist = artist
+  if (album) tags.album = album
+  if (genre) tags.genre = genre
+  if (
+    typeof raw.year === 'number' &&
+    Number.isInteger(raw.year) &&
+    raw.year > 0 &&
+    raw.year <= 9999
+  ) {
+    tags.year = raw.year
+  }
+  return Object.keys(tags).length > 0 ? tags : undefined
+}
+
+export function isCoverCacheKey(value: unknown): value is string {
+  return typeof value === 'string' && COVER_KEY_PATTERN.test(value)
+}
+
+interface TagSource {
+  title?: unknown
+  artist?: unknown
+  albumArtist?: unknown
+  artists?: unknown
+  album?: unknown
+  genres?: unknown
+  year?: unknown
+  date?: unknown
+}
+
+function tagsFromCommon(common: TagSource): TrackTags | undefined {
+  const artistCandidates = [
+    common.artist,
+    common.albumArtist,
+    Array.isArray(common.artists) ? common.artists.join(', ') : undefined
+  ]
+  let artist: string | undefined
+  for (const candidate of artistCandidates) {
+    artist = cleanTagText(candidate)
+    if (artist) break
+  }
+
+  let year = common.year
+  if (typeof year !== 'number' || !Number.isFinite(year)) {
+    const date = typeof common.date === 'string' ? common.date : ''
+    const match = date.match(/(\d{4})/)
+    year = match ? Number(match[1]) : undefined
+  }
+
+  const genres = Array.isArray(common.genres) ? common.genres.join(', ') : undefined
+  return cleanTrackTags({
+    title: common.title,
+    artist,
+    album: common.album,
+    genre: genres,
+    year
+  })
+}
+
+interface PictureSource {
+  format?: unknown
+  data?: unknown
+  type?: unknown
+}
+
+function coverExtension(format: unknown): string | null {
+  if (typeof format !== 'string') return null
+  const lower = format.toLowerCase()
+  if (lower.includes('jpeg') || lower.includes('jpg')) return 'jpg'
+  if (lower.includes('png')) return 'png'
+  if (lower.includes('webp')) return 'webp'
+  if (lower.includes('gif')) return 'gif'
+  if (lower.includes('bmp')) return 'bmp'
+  if (lower.includes('avif')) return 'avif'
+  return null
+}
+
+async function saveCover(
+  pictures: PictureSource[],
+  coverDir: string
+): Promise<string | undefined> {
+  const picture =
+    pictures.find((item) => typeof item.type === 'string' && /front|cover/i.test(item.type)) ??
+    pictures[0]
+  if (!picture) return undefined
+  const ext = coverExtension(picture.format)
+  if (
+    !ext ||
+    !(picture.data instanceof Uint8Array) ||
+    picture.data.byteLength === 0 ||
+    picture.data.byteLength > MAX_COVER_BYTES
+  ) {
+    return undefined
+  }
+
+  const key = `${createHash('sha1').update(picture.data).digest('hex')}.${ext}`
+  const target = path.join(coverDir, key)
+  try {
+    await fs.mkdir(coverDir, { recursive: true })
+    await fs.writeFile(target, picture.data, { flag: 'wx' })
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== 'EEXIST') return undefined
+  }
+  return key
 }
 
 export interface DurationCache {
@@ -45,10 +180,12 @@ export interface ScanOptions {
   /** Directories to skip (the destinations, when they live inside the tree). */
   exclude?: string[]
   /**
-   * Durations measured by an earlier scan. A file whose size and mtime still
+   * Metadata measured by an earlier scan. A file whose size and mtime still
    * match is not parsed again, which is what makes a rescan cheap.
    */
   cache?: DurationCache
+  /** Where extracted cover images are stored. Tags are read without it. */
+  coverDir?: string
 }
 
 async function statOrNull(filePath: string): Promise<Stats | null> {
@@ -124,7 +261,7 @@ export async function scanDirectory(baseDir: string, options: ScanOptions = {}):
 
   await walk(root)
   tracks.sort((a, b) => a.relativePath.localeCompare(b.relativePath))
-  await fillDurations(tracks, options.cache)
+  await fillMetadata(tracks, options.cache, options.coverDir)
   if (options.cache) pruneCache(options.cache, root, tracks)
   return tracks
 }
@@ -155,24 +292,51 @@ async function withConcurrency<T>(
   await Promise.all(workers)
 }
 
-async function fillDurations(tracks: Track[], cache?: DurationCache): Promise<void> {
+async function fillMetadata(
+  tracks: Track[],
+  cache?: DurationCache,
+  coverDir?: string
+): Promise<void> {
   await withConcurrency(tracks, 8, async (track) => {
     const cached = cache?.entries[track.path]
-    if (cached && cached.size === track.size && cached.mtime === track.mtime) {
+    if (
+      cached &&
+      cached.size === track.size &&
+      cached.mtime === track.mtime &&
+      cached.metadataVersion === METADATA_CACHE_VERSION
+    ) {
       track.duration = cached.duration
+      if (cached.tags) track.tags = cached.tags
+      if (cached.coverKey) track.coverKey = cached.coverKey
       return
     }
     let duration = 0
+    let tags: TrackTags | undefined
+    let coverKey: string | undefined
     try {
       const meta = await parseFile(track.path)
       const d = meta.format.duration
       if (typeof d === 'number' && Number.isFinite(d)) duration = d
+      tags = tagsFromCommon(meta.common)
+      if (coverDir && meta.common.picture?.length) {
+        coverKey = await saveCover(meta.common.picture, coverDir)
+      }
     } catch {
-      duration = 0
+      // Unreadable audio and missing tags both fall back to the file name.
     }
     track.duration = duration
+    if (tags) track.tags = tags
+    if (coverKey) track.coverKey = coverKey
     if (cache) {
-      cache.entries[track.path] = { size: track.size, mtime: track.mtime, duration }
+      const entry: DurationCacheEntry = {
+        size: track.size,
+        mtime: track.mtime,
+        duration,
+        metadataVersion: METADATA_CACHE_VERSION
+      }
+      if (tags) entry.tags = tags
+      if (coverKey) entry.coverKey = coverKey
+      cache.entries[track.path] = entry
       cache.dirty = true
     }
   })

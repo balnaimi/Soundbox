@@ -1,4 +1,4 @@
-import type { Language } from '../../shared/types'
+import type { Language, SendResult, TrackTags } from '../../shared/types'
 
 export function getErrorMessage(err: unknown): string {
   const msg = err instanceof Error ? err.message : String(err)
@@ -44,6 +44,50 @@ export function mediaUrl(filePath: string): string {
   const normalized = filePath.replace(/\\/g, '/')
   const prefix = normalized.startsWith('/') ? 'file://' : 'file:///'
   return prefix + normalized.split('/').map(encodeURIComponent).join('/')
+}
+
+/** URL for a cached cover image served by the main process. */
+export function coverUrl(key: string): string {
+  return `soundbox-asset://cover/${encodeURIComponent(key)}`
+}
+
+interface TrackMetaLike {
+  name: string
+  tags?: TrackTags
+}
+
+/** Prefer the embedded title, falling back to the file name. */
+export function trackTitle(track: TrackMetaLike): string {
+  const title = track.tags?.title?.trim()
+  return title || track.name
+}
+
+export function trackArtist(track: TrackMetaLike): string {
+  return track.tags?.artist?.trim() ?? ''
+}
+
+/** Artist and album for a secondary line, empty when neither is tagged. */
+export function trackByline(track: TrackMetaLike): string {
+  return [trackArtist(track), track.tags?.album?.trim()].filter(Boolean).join(' · ')
+}
+
+interface SearchableTrack extends TrackMetaLike {
+  fileName: string
+  folderName: string
+}
+
+/** Search names, paths and embedded tags with the same Arabic-aware folding. */
+export function trackMatchesSearch(track: SearchableTrack, query: string): boolean {
+  return [
+    track.name,
+    track.fileName,
+    track.folderName,
+    track.tags?.title,
+    track.tags?.artist,
+    track.tags?.album,
+    track.tags?.genre,
+    track.tags?.year != null ? String(track.tags.year) : undefined
+  ].some((value) => typeof value === 'string' && value.length > 0 && matchesSearch(value, query))
 }
 
 /**
@@ -132,10 +176,11 @@ export function filterByFolder<T extends { relativePath: string }>(list: T[], fo
   return list.filter((t) => slash(t.relativePath).startsWith(folder + '/'))
 }
 
-export type SortKey = 'name' | 'duration' | 'mtime' | 'folder'
+export type SortKey = 'name' | 'artist' | 'duration' | 'mtime' | 'folder'
 
 interface TrackLike {
   name: string
+  tags?: TrackTags
   duration: number
   mtime: number
   path: string
@@ -144,14 +189,64 @@ interface TrackLike {
 
 export function sortTracks<T extends TrackLike>(tracks: T[], key: SortKey): T[] {
   const arr = tracks.slice()
-  if (key === 'name') arr.sort((a, b) => a.name.localeCompare(b.name))
+  if (key === 'name') arr.sort((a, b) => trackTitle(a).localeCompare(trackTitle(b)))
+  else if (key === 'artist') {
+    arr.sort((a, b) => {
+      const aArtist = trackArtist(a)
+      const bArtist = trackArtist(b)
+      if (!aArtist !== !bArtist) return aArtist ? -1 : 1
+      return (
+        aArtist.localeCompare(bArtist) ||
+        (a.tags?.album ?? '').localeCompare(b.tags?.album ?? '') ||
+        trackTitle(a).localeCompare(trackTitle(b))
+      )
+    })
+  }
   else if (key === 'duration') arr.sort((a, b) => b.duration - a.duration)
   else if (key === 'folder') {
     arr.sort(
-      (a, b) => a.relativePath.localeCompare(b.relativePath) || a.name.localeCompare(b.name)
+      (a, b) =>
+        a.relativePath.localeCompare(b.relativePath) ||
+        trackTitle(a).localeCompare(trackTitle(b))
     )
   } else arr.sort((a, b) => b.mtime - a.mtime)
   return arr
+}
+
+export interface SendSummary {
+  copied: number
+  copiedCollections: number
+  alreadyThere: number
+  conflicts: number
+  failed: number
+  missingSource: number
+  destinationMissing: number
+  errors: number
+}
+
+/** Add up the per-collection results of a single multi-send action. */
+export function summarizeSendResults(results: SendResult[]): SendSummary {
+  const summary: SendSummary = {
+    copied: 0,
+    copiedCollections: 0,
+    alreadyThere: 0,
+    conflicts: 0,
+    failed: 0,
+    missingSource: 0,
+    destinationMissing: 0,
+    errors: 0
+  }
+  for (const result of results) {
+    summary.copied += result.copied
+    if (result.copied > 0) summary.copiedCollections++
+    summary.alreadyThere += result.alreadyThere
+    summary.conflicts += result.conflicts
+    summary.failed += result.failed
+    summary.missingSource += result.missingSource
+    if (result.destinationMissing) summary.destinationMissing++
+    if (result.error) summary.errors++
+  }
+  return summary
 }
 
 /**

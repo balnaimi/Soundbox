@@ -11,6 +11,7 @@ import {
 } from './store'
 import { initMpris } from './mpris'
 import { getLogFilePath, log } from './logger'
+import { registerAssetProtocol, registerAssetScheme } from './covers'
 
 const LIGHT_BACKGROUND = '#f4f1e9'
 const DARK_BACKGROUND = '#0b0e11'
@@ -18,6 +19,8 @@ const WIDTH = 1360
 const HEIGHT = 860
 const MIN_WIDTH = 1080
 const MIN_HEIGHT = 700
+
+registerAssetScheme()
 
 function windowBackground(): string {
   return nativeTheme.shouldUseDarkColors ? DARK_BACKGROUND : LIGHT_BACKGROUND
@@ -176,6 +179,7 @@ if (!app.requestSingleInstanceLock()) {
     Menu.setApplicationMenu(null)
     if (process.platform === 'win32') app.setAppUserModelId('com.balnaimi.soundbox')
     setDataDir(app.getPath('userData'))
+    registerAssetProtocol()
     installCrashHandlers()
     log.info('app', `soundbox ${app.getVersion()} starting`, {
       platform: `${process.platform} ${process.arch}`,

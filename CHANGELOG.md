@@ -7,6 +7,26 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Embedded metadata: title, artist, album, genre and year are read once, cached,
+  and shown in the library, player dock, queue, send dialog and visualizer.
+  Search and sorting now understand these tags.
+- Embedded cover art: the front cover is extracted into a content-addressed
+  cache and served safely to the interface. Files without artwork keep the
+  generated covers.
+- Multi-collection sending: choose one or more collections in the copy dialog
+  and send the playing track, selected rows or a batch to all of them in one
+  action.
+- An Artist sort option in the library; untagged tracks sort after tagged ones.
+
+### Changed
+
+- The player dock and library rows prefer embedded titles and show artist and
+  album as their secondary line. MPRIS now reports the embedded title and artist.
+- Rescanning reuses cached metadata and covers, and metadata entries written by
+  the previous version are refreshed once.
+
 ## [1.0.1] - 2026-12-18
 
 ### Changed

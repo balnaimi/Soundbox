@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Track } from '../../../shared/types'
-import { matchesSearch } from '../lib'
+import { trackMatchesSearch, trackTitle } from '../lib'
 import EmptyState from './EmptyState'
 import IconButton from './IconButton'
 import PageHeader from './PageHeader'
@@ -54,19 +54,14 @@ export default function RatingView({
   const filtered = useMemo(() => {
     const q = deferredQuery.trim()
     if (!q) return tracks
-    return tracks.filter(
-      (track) =>
-        matchesSearch(track.name, q) ||
-        matchesSearch(track.fileName, q) ||
-        matchesSearch(track.folderName, q)
-    )
+    return tracks.filter((track) => trackMatchesSearch(track, q))
   }, [tracks, deferredQuery])
 
   const Icon = kind === 'liked' ? Heart : ThumbsDown
   const removeLabel = (track: Track): string =>
     kind === 'liked'
-      ? t('track.removeLike', { name: track.name })
-      : t('track.removeDislike', { name: track.name })
+      ? t('track.removeLike', { name: trackTitle(track) })
+      : t('track.removeDislike', { name: trackTitle(track) })
 
   return (
     <div className="view">

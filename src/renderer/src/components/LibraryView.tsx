@@ -26,8 +26,9 @@ import type { Track } from '../../../shared/types'
 import {
   filterByFolder,
   formatTime,
-  matchesSearch,
   sortTracks,
+  trackMatchesSearch,
+  trackTitle,
   type SortKey
 } from '../lib'
 import EmptyState from './EmptyState'
@@ -109,12 +110,7 @@ export default function LibraryView({
     const inFolder = filterByFolder(tracks, effectiveFolder)
     const q = deferredQuery.trim()
     const searched = q
-      ? inFolder.filter(
-          (track) =>
-            matchesSearch(track.name, q) ||
-            matchesSearch(track.fileName, q) ||
-            matchesSearch(track.folderName, q)
-        )
+      ? inFolder.filter((track) => trackMatchesSearch(track, q))
       : inFolder
     return sortTracks(searched, sortKey)
   }, [tracks, effectiveFolder, deferredQuery, sortKey])
@@ -211,21 +207,21 @@ export default function LibraryView({
       actions={
         <>
           <IconButton
-            label={t('track.like', { name: track.name })}
+            label={t('track.like', { name: trackTitle(track) })}
             className="icon-btn--like"
             onClick={() => onToggleLike(track)}
           >
             <Heart size={17} />
           </IconButton>
           <IconButton
-            label={t('track.dislike', { name: track.name })}
+            label={t('track.dislike', { name: trackTitle(track) })}
             className="icon-btn--dislike"
             onClick={() => onToggleDislike(track)}
           >
             <ThumbsDown size={17} />
           </IconButton>
           <IconButton
-            label={t('track.copy', { name: track.name })}
+            label={t('track.copy', { name: trackTitle(track) })}
             className="icon-btn--copy"
             onClick={() => onSend([track])}
           >
@@ -408,6 +404,7 @@ export default function LibraryView({
                 aria-label={t('library.sortLabel')}
               >
                 <option value="name">{t('library.sortName')}</option>
+                <option value="artist">{t('library.sortArtist')}</option>
                 <option value="folder">{t('library.sortFolder')}</option>
                 <option value="duration">{t('library.sortDuration')}</option>
                 <option value="mtime">{t('library.sortNewest')}</option>

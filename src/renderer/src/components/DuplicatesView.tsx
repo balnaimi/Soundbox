@@ -43,6 +43,7 @@ export default function DuplicatesView({ tracks }: Props) {
                     <Artwork
                       seed={`${track.name}|${track.folderName}`}
                       label={track.name}
+                      cover={track.coverKey}
                       size="sm"
                     />
                     <div className="dupe-copy">

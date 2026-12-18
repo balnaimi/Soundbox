@@ -8,6 +8,7 @@ import {
   loadCollectionCopies,
   loadCollections,
   loadLiked,
+  loadMetadataCache,
   loadSettings,
   normalizeImportedTracks,
   saveCollectionCopies,
@@ -191,6 +192,48 @@ describe('restoring a backup', () => {
     expect(list[0].name).toBe('Song')
     expect(list[0].folderName).toBe('')
     expect(list[0].duration).toBe(0)
+  })
+
+  it('keeps valid tags and cover keys but drops unsafe ones', () => {
+    const coverKey = 'a'.repeat(40) + '.png'
+    const list = normalizeImportedTracks([
+      track('a.mp3', { tags: { title: ' Title ', artist: 'Artist' }, coverKey }),
+      track('b.mp3', { tags: { title: 7 as never }, coverKey: '../cover.png' })
+    ])
+    expect(list[0].tags).toEqual({ title: 'Title', artist: 'Artist' })
+    expect(list[0].coverKey).toBe(coverKey)
+    expect(list[1].tags).toBeUndefined()
+    expect(list[1].coverKey).toBeUndefined()
+  })
+})
+
+describe('metadata cache', () => {
+  it('keeps extracted tags, cover keys and the cache version', async () => {
+    const file = join(dir, 'song.mp3')
+    const coverKey = 'b'.repeat(40) + '.jpg'
+    writeFileSync(
+      join(dir, 'metadata.json'),
+      JSON.stringify({
+        [file]: {
+          size: 10,
+          mtime: 20,
+          duration: 30,
+          metadataVersion: 2,
+          tags: { title: ' Title ', artist: 'Artist', album: 'Album' },
+          coverKey
+        }
+      }),
+      'utf8'
+    )
+    const cache = await loadMetadataCache()
+    expect(cache[file]).toEqual({
+      size: 10,
+      mtime: 20,
+      duration: 30,
+      metadataVersion: 2,
+      tags: { title: 'Title', artist: 'Artist', album: 'Album' },
+      coverKey
+    })
   })
 })
 

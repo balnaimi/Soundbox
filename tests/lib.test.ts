@@ -11,8 +11,13 @@ import {
   playablePath,
   shuffleArray,
   sortTracks,
+  summarizeSendResults,
+  trackByline,
+  trackMatchesSearch,
+  trackTitle,
   tailPath
 } from '../src/renderer/src/lib'
+import type { SendResult } from '../src/shared/types'
 
 const mk = (name: string, duration: number, mtime: number, path = name) => ({
   name,
@@ -30,6 +35,86 @@ describe('sortTracks', () => {
     expect(sortTracks(list, 'mtime').map((t) => t.name)).toEqual(['a', 'c', 'b'])
     expect(sortTracks(list, 'folder').map((t) => t.name)).toEqual(['a', 'b', 'c'])
     expect(list.map((t) => t.name)).toEqual(['b', 'a', 'c'])
+  })
+
+  it('sorts by embedded title and artist when tags are present', () => {
+    const list = [
+      { ...mk('b', 10, 100), tags: { title: 'Zulu', artist: 'Beta' } },
+      { ...mk('a', 30, 300), tags: { title: 'Alpha', artist: 'Gamma' } },
+      { ...mk('c', 20, 200), tags: { title: 'Middle' } }
+    ]
+    expect(sortTracks(list, 'name').map((track) => trackTitle(track))).toEqual([
+      'Alpha',
+      'Middle',
+      'Zulu'
+    ])
+    expect(sortTracks(list, 'artist').map((track) => track.name)).toEqual(['b', 'a', 'c'])
+  })
+})
+
+describe('track metadata helpers', () => {
+  it('prefers embedded titles and builds an artist and album byline', () => {
+    const tagged = {
+      name: 'file',
+      fileName: 'file.mp3',
+      folderName: 'Music',
+      tags: { title: ' Title ', artist: 'Artist', album: 'Album' }
+    }
+    expect(trackTitle(tagged)).toBe('Title')
+    expect(trackByline(tagged)).toBe('Artist · Album')
+    expect(trackTitle({ name: 'file' })).toBe('file')
+    expect(trackByline({ name: 'file' })).toBe('')
+  })
+
+  it('searches names, folders and embedded tags', () => {
+    const tagged = {
+      name: 'file',
+      fileName: 'file.mp3',
+      folderName: 'Lectures',
+      tags: { title: 'A Talk', artist: 'The Speaker', album: 'Series', genre: 'Education', year: 2024 }
+    }
+    expect(trackMatchesSearch(tagged, 'speaker')).toBe(true)
+    expect(trackMatchesSearch(tagged, 'education')).toBe(true)
+    expect(trackMatchesSearch(tagged, '2024')).toBe(true)
+    expect(trackMatchesSearch(tagged, 'lectures')).toBe(true)
+    expect(trackMatchesSearch(tagged, 'missing')).toBe(false)
+  })
+})
+
+describe('send result summary', () => {
+  it('adds up per-collection results', () => {
+    const results: SendResult[] = [
+      {
+        collectionId: 'a',
+        copied: 2,
+        alreadyThere: 1,
+        conflicts: 0,
+        failed: 0,
+        missingSource: 0,
+        destinationMissing: false,
+        error: null
+      },
+      {
+        collectionId: 'b',
+        copied: 0,
+        alreadyThere: 1,
+        conflicts: 1,
+        failed: 1,
+        missingSource: 1,
+        destinationMissing: true,
+        error: 'failed'
+      }
+    ]
+    expect(summarizeSendResults(results)).toEqual({
+      copied: 2,
+      copiedCollections: 1,
+      alreadyThere: 2,
+      conflicts: 1,
+      failed: 1,
+      missingSource: 1,
+      destinationMissing: 1,
+      errors: 1
+    })
   })
 })
 

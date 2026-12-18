@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Track } from '../../../shared/types'
-import { formatTime } from '../lib'
+import { formatTime, trackByline, trackTitle } from '../lib'
 import Artwork from './Artwork'
 
 interface Props {
@@ -26,7 +26,9 @@ export default function TrackRow({
   actions
 }: Props) {
   const { t } = useTranslation()
-  const playLabel = t('track.play', { name: track.name })
+  const title = trackTitle(track)
+  const byline = trackByline(track)
+  const playLabel = t('track.play', { name: title })
   return (
     <div
       className={`track-row ${active ? 'is-current' : ''} ${selected ? 'is-selected' : ''} ${
@@ -40,7 +42,7 @@ export default function TrackRow({
             type="checkbox"
             className="select-box"
             checked={selected}
-            aria-label={t('track.select', { name: track.name })}
+            aria-label={t('track.select', { name: title })}
             onChange={(event) => onSelect?.(event.target.checked)}
           />
         </span>
@@ -48,14 +50,17 @@ export default function TrackRow({
       <button type="button" className="track-primary" aria-label={playLabel} onClick={onPlay}>
         <Artwork
           seed={`${track.name}|${track.folderName}`}
-          label={track.name}
+          label={title}
+          cover={track.coverKey}
           size="md"
           active={active}
           playing={playing}
         />
         <span className="track-text">
-          <span className="track-name">{track.name}</span>
-          <span className="track-file">{track.fileName}</span>
+          <span className="track-name" title={track.fileName}>
+            {title}
+          </span>
+          <span className="track-file">{byline || track.fileName}</span>
         </span>
       </button>
       <span className="track-folder" title={track.folderName}>

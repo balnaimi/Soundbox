@@ -17,7 +17,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import type { Track } from '../../../shared/types'
 import { useClickOutside } from '../hooks/useClickOutside'
-import { formatTime } from '../lib'
+import { formatTime, trackByline, trackTitle } from '../lib'
 import Artwork from './Artwork'
 import IconButton from './IconButton'
 import Logo from './Logo'
@@ -114,6 +114,10 @@ export default function PlayerDock({
   const seekDuration = duration > 0 ? duration : currentTrack?.duration ?? 0
   const progress = seekDuration > 0 ? Math.min(1, currentTime / seekDuration) : 0
   const progressPercent = `${(progress * 100).toFixed(1)}%`
+  const currentTitle = currentTrack ? trackTitle(currentTrack) : null
+  const currentSubtitle = currentTrack
+    ? trackByline(currentTrack) || currentTrack.folderName
+    : null
 
   return (
     <section
@@ -124,7 +128,8 @@ export default function PlayerDock({
         {currentTrack ? (
           <Artwork
             seed={`${currentTrack.name}|${currentTrack.folderName}`}
-            label={currentTrack.name}
+            label={currentTitle ?? currentTrack.name}
+            cover={currentTrack.coverKey}
             size="lg"
             active
             playing={isPlaying}
@@ -136,11 +141,17 @@ export default function PlayerDock({
         )}
         <div className="dock-copy">
           <span className="eyebrow eyebrow--small">{t('player.nowPlaying')}</span>
-          <span className="dock-title" title={currentTrack?.name ?? t('player.idleTitle')}>
-            {currentTrack?.name ?? t('player.idleTitle')}
+          <span
+            className="dock-title"
+            title={currentTrack?.fileName ?? currentTitle ?? t('player.idleTitle')}
+          >
+            {currentTitle ?? t('player.idleTitle')}
           </span>
-          <span className="dock-sub" title={currentTrack?.folderName ?? t('player.idleSubtitle')}>
-            {currentTrack?.folderName ?? t('player.idleSubtitle')}
+          <span
+            className="dock-sub"
+            title={currentTrack?.folderName ?? t('player.idleSubtitle')}
+          >
+            {currentSubtitle ?? t('player.idleSubtitle')}
           </span>
         </div>
         {currentTrack && (

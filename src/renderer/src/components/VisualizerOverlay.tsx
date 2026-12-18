@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Track } from '../../../shared/types'
-import { coverStyle, formatTime } from '../lib'
+import { coverStyle, formatTime, trackByline, trackTitle } from '../lib'
 import Artwork from './Artwork'
 import Visualizer from './Visualizer'
 
@@ -28,6 +28,7 @@ export default function VisualizerOverlay({
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
   const cover = coverStyle(`${track.name}|${track.folderName}`)
+  const title = trackTitle(track)
   const bodyStyle = {
     '--glow-a': cover.c1,
     '--glow-b': cover.c2
@@ -54,13 +55,18 @@ export default function VisualizerOverlay({
       <div className="viz-glow" style={bodyStyle} aria-hidden="true" />
       <header className="viz-head">
         <div className="viz-track">
-          <Artwork seed={`${track.name}|${track.folderName}`} label={track.name} size="md" />
+          <Artwork
+            seed={`${track.name}|${track.folderName}`}
+            label={title}
+            cover={track.coverKey}
+            size="md"
+          />
           <div>
             <span className="eyebrow eyebrow--small">{t('player.nowPlaying')}</span>
             <h2 id={titleId} className="viz-title">
-              {track.name}
+              {title}
             </h2>
-            <span className="viz-folder">{track.folderName}</span>
+            <span className="viz-folder">{trackByline(track) || track.folderName}</span>
           </div>
         </div>
         <div className="viz-head-meta">
