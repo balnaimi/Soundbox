@@ -1,6 +1,6 @@
 {
   "name": "soundbox",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "desktopName": "soundbox.desktop",
   "description": "A desktop audio player and librarian. Like, dislike, and copy tracks into as many folders as you want while keeping your original folder structure.",
   "main": "./out/main/index.js",

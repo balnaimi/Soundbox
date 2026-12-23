@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-23
+
 ### Changed
 
 - Soundbox is now licensed under GPL-3.0-or-later. The original Soundbox
