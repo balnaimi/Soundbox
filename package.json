@@ -47,7 +47,7 @@
   },
   "dependencies": {
     "mpris-service": "^2.1.2",
-    "music-metadata": "^13.6.1"
+    "music-metadata": "^13.6.2"
   },
   "devDependencies": {
     "@fontsource-variable/alexandria": "^5.3.1",
