@@ -336,7 +336,7 @@
     "aboutDesc": "Soundbox مكتبة صوتية سطحية تعمل دون اتصال. مبنية بـ Electron وReact وTypeScript.",
     "website": "الموقع",
     "source": "الشيفرة المصدرية",
-    "license": "رخصة MIT",
+    "license": "رخصة GPL-3.0-or-later",
     "madeBy": "صنعها balnaimi"
   },
   "duplicates": {

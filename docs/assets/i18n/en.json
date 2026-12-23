@@ -25,7 +25,7 @@
     "subtitle": "Soundbox plays your library, remembers what you love, and copies any track — or a whole selection — into as many named folders as you need. Without losing your folder structure.",
     "cta": "Download for Linux",
     "ctaSecondary": "View on GitHub",
-    "meta": "Free & open source · MIT · Works offline",
+    "meta": "Free & open source · GPL-3.0-or-later · Works offline",
     "chip1": "Unlimited collections",
     "chip2": "Like & Dislike auto-copy",
     "chip3": "English & Arabic",
@@ -112,7 +112,7 @@
     "note": "SHA-256 checksums are attached to every release.",
     "fact1": "Linux x64",
     "fact2": "AppImage — no installer",
-    "fact3": "MIT licensed",
+    "fact3": "GPL-3.0-or-later licensed",
     "runLabel": "Run it from a terminal",
     "copy": "Copy",
     "copied": "Copied",
@@ -125,7 +125,7 @@
     "source": "Source",
     "releases": "Releases",
     "issues": "Report an issue",
-    "license": "MIT License",
+    "license": "GPL-3.0-or-later",
     "madeBy": "Made by balnaimi"
   }
 }

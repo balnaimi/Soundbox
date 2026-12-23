@@ -336,7 +336,7 @@
     "aboutDesc": "Soundbox is an offline desktop audio library. Built with Electron, React, and TypeScript.",
     "website": "Website",
     "source": "Source code",
-    "license": "MIT License",
+    "license": "GPL-3.0-or-later",
     "madeBy": "Made by balnaimi"
   },
   "duplicates": {

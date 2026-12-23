@@ -1,7 +1,37 @@
 # Third-party notices
 
-Soundbox is MIT licensed. Its interface and publishing site include the
-following third-party work:
+Soundbox is licensed under the GNU General Public License, version 3 or later
+(GPL-3.0-or-later). See [LICENSE](LICENSE) for the full license text and
+[the repository](https://github.com/balnaimi/Soundbox) for the source code. Its
+interface and publishing site include the following third-party work.
+
+## Original Soundbox code
+
+Soundbox began as a project by [debe](https://git.majlis7.net/debe/soundbox).
+The original code was made available under the MIT License, and older releases
+of Soundbox were also distributed under that license. The notice is retained
+here:
+
+Copyright (c) 2026 debe <debe@majlis.lab>
+Copyright (c) 2026 balnaimi <bghub@balnaimi.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 ## Fonts
 

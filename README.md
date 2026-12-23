@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/balnaimi/Soundbox/actions/workflows/ci.yml/badge.svg)](https://github.com/balnaimi/Soundbox/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/balnaimi/Soundbox)](https://github.com/balnaimi/Soundbox/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-c9f560.svg)](LICENSE)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-c9f560.svg)](LICENSE)
 [![Website](https://img.shields.io/badge/website-balnaimi.github.io%2FSoundbox-c9f560.svg)](https://balnaimi.github.io/Soundbox/)
 
 A desktop audio player for Linux that treats folders as first-class citizens.
@@ -240,8 +240,9 @@ generated from that version's `CHANGELOG.md` section.
 ## Credits
 
 Soundbox began as a project by [debe](https://git.majlis7.net/debe/soundbox).
-This rewrite keeps the original MIT license and builds on the original
-playback and library-handling code.
+This rewrite builds on the original playback and library-handling code. The
+original MIT notice is retained in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 The interface uses [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk),
 [Inter](https://fonts.google.com/specimen/Inter), and
@@ -258,4 +259,6 @@ Questions, bugs, and feature requests:
 
 ## License
 
-[MIT](LICENSE)
+Soundbox is licensed under [GPL-3.0-or-later](LICENSE). The original Soundbox
+code and earlier releases were MIT-licensed; their notice is retained in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

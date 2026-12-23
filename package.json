@@ -5,7 +5,7 @@
   "description": "A desktop audio player and librarian. Like, dislike, and copy tracks into as many folders as you want while keeping your original folder structure.",
   "main": "./out/main/index.js",
   "author": "balnaimi <bghub@balnaimi.com>",
-  "license": "MIT",
+  "license": "GPL-3.0-or-later",
   "private": true,
   "keywords": [
     "audio",

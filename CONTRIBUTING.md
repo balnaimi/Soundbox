@@ -56,6 +56,11 @@ The version lives in `package.json`. Releases are tag-driven:
    attaches both to the GitHub release. Release notes are generated from the
    matching section of `CHANGELOG.md`.
 
+## Licensing
+
+Soundbox is licensed under GPL-3.0-or-later. By contributing, you agree that
+your contribution may be distributed under those terms.
+
 ## Questions
 
 Open an issue or email [bghub@balnaimi.com](mailto:bghub@balnaimi.com).
