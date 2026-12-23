@@ -259,6 +259,7 @@ Questions, bugs, and feature requests:
 
 ## License
 
-Soundbox is licensed under [GPL-3.0-or-later](LICENSE). The original Soundbox
-code and earlier releases were MIT-licensed; their notice is retained in
+Soundbox is licensed under [GPL-3.0-or-later](LICENSE); see [NOTICE](NOTICE)
+for the program notice. The original Soundbox code and earlier releases were
+MIT-licensed; their notice is retained in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

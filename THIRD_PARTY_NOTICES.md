@@ -2,8 +2,9 @@
 
 Soundbox is licensed under the GNU General Public License, version 3 or later
 (GPL-3.0-or-later). See [LICENSE](LICENSE) for the full license text and
-[the repository](https://github.com/balnaimi/Soundbox) for the source code. Its
-interface and publishing site include the following third-party work.
+[NOTICE](NOTICE) for the program notice. The source code is available in
+[the repository](https://github.com/balnaimi/Soundbox). Its interface and
+publishing site include the following third-party work.
 
 ## Original Soundbox code
 
