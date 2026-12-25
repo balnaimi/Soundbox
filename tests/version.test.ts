@@ -38,7 +38,13 @@ describe('latestReleaseInfo', () => {
           },
           {
             name: 'soundbox-1.2.0-x64.AppImage',
-            browser_download_url: 'https://example.test/soundbox-1.2.0.AppImage'
+            browser_download_url: 'https://example.test/soundbox-1.2.0.AppImage',
+            size: 123456
+          },
+          {
+            name: 'SHA256SUMS',
+            browser_download_url: 'https://example.test/SHA256SUMS',
+            size: 96
           }
         ]
       },
@@ -61,9 +67,36 @@ describe('latestReleaseInfo', () => {
     expect(info?.tag).toBe('1.2.0')
     expect(info?.url).toBe('https://example.test/soundbox-1.2.0.AppImage')
     expect(info?.sourceUrl).toContain('/releases/tag/v1.2.0')
+    expect(info?.asset).toEqual({
+      name: 'soundbox-1.2.0-x64.AppImage',
+      url: 'https://example.test/soundbox-1.2.0.AppImage',
+      size: 123456
+    })
+    expect(info?.checksumUrl).toBe('https://example.test/SHA256SUMS')
   })
 
   it('returns null when there is no usable release', () => {
     expect(latestReleaseInfo([])).toBeNull()
+  })
+
+  it('does not pretend a non-AppImage asset is an installable update', () => {
+    const info = latestReleaseInfo([
+      {
+        tag_name: 'v1.3.0',
+        draft: false,
+        prerelease: false,
+        html_url: 'https://github.com/balnaimi/Soundbox/releases/tag/v1.3.0',
+        assets: [
+          {
+            name: 'notes.txt',
+            browser_download_url: 'https://example.test/notes.txt',
+            size: 10
+          }
+        ]
+      }
+    ])
+    expect(info?.url).toContain('/releases/tag/v1.3.0')
+    expect(info?.asset).toBeNull()
+    expect(info?.checksumUrl).toBeNull()
   })
 })

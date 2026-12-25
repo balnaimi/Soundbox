@@ -32,6 +32,7 @@ interface Props {
   theme: ThemePreference
   onChangeTheme: (theme: ThemePreference) => void
   version: string
+  hasUpdate?: boolean
 }
 
 const NEXT_THEME: Record<ThemePreference, ThemePreference> = {
@@ -53,10 +54,14 @@ export default function Rail({
   onChangeLanguage,
   theme,
   onChangeTheme,
-  version
+  version,
+  hasUpdate = false
 }: Props) {
   const { t } = useTranslation()
   const ThemeIcon = THEME_ICON[theme]
+  const settingsLabel = hasUpdate
+    ? `${t('nav.settings')} — ${t('settings.updateBadge')}`
+    : t('nav.settings')
 
   const primary: Array<{ key: Page; label: string; icon: LucideIcon }> = [
     { key: 'library', label: t('nav.library'), icon: LibraryBig },
@@ -102,11 +107,13 @@ export default function Rail({
           type="button"
           className={`rail-item ${page === 'settings' ? 'is-active' : ''}`}
           aria-current={page === 'settings' ? 'page' : undefined}
-          title={t('nav.settings')}
+          aria-label={hasUpdate ? settingsLabel : undefined}
+          title={settingsLabel}
           onClick={() => onNavigate('settings')}
         >
           <Settings2 size={20} strokeWidth={1.8} />
           <span className="rail-label">{t('nav.settings')}</span>
+          {hasUpdate && <span className="rail-notice" aria-hidden="true" />}
         </button>
 
         <button

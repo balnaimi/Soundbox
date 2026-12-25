@@ -39,7 +39,10 @@ export async function checkForUpdates(): Promise<UpdateInfo> {
       hasUpdate: compareVersions(latest.tag, currentVersion) > 0,
       name: latest.name,
       url: latest.url,
-      sourceUrl: latest.sourceUrl
+      sourceUrl: latest.sourceUrl,
+      assetName: latest.asset?.name,
+      assetSize: latest.asset?.size,
+      checksumUrl: latest.checksumUrl ?? undefined
     }
   } catch {
     return { ...empty, failed: true }

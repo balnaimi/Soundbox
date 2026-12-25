@@ -1,3 +1,9 @@
+export interface ReleaseAsset {
+  name: string
+  url: string
+  size: number
+}
+
 export interface LatestRelease {
   tag: string
   name: string
@@ -5,6 +11,10 @@ export interface LatestRelease {
   url: string
   /** The GitHub release page. */
   sourceUrl: string
+  /** The AppImage asset, when the release has one. */
+  asset: ReleaseAsset | null
+  /** SHA256SUMS asset, when the release has one. */
+  checksumUrl: string | null
 }
 
 /**
@@ -39,7 +49,7 @@ export function latestReleaseInfo(releases: unknown[]): LatestRelease | null {
       tag_name?: string
       name?: string
       html_url?: string
-      assets?: Array<{ name?: string; browser_download_url?: string }>
+      assets?: Array<{ name?: string; browser_download_url?: string; size?: number }>
     }
     if (r.draft || r.prerelease) continue
     const tag = (r.tag_name || '').replace(/^v/i, '')
@@ -48,13 +58,29 @@ export function latestReleaseInfo(releases: unknown[]): LatestRelease | null {
     if (!best || compareVersions(tag, bestTag) > 0) {
       bestTag = tag
       const assets = Array.isArray(r.assets) ? r.assets : []
-      const appImage = assets.find((asset) => /\.AppImage$/i.test(asset.name || ''))
-      const asset = appImage ?? assets[0]
+      const appImage = assets.find(
+        (asset) =>
+          /\.AppImage$/i.test(asset.name || '') && Boolean(asset.browser_download_url)
+      )
+      const checksums = assets.find(
+        (asset) =>
+          /^SHA256SUMS(?:\.txt)?$/i.test(asset.name || '') &&
+          Boolean(asset.browser_download_url)
+      )
+      const asset = appImage?.browser_download_url
+        ? {
+            name: appImage.name || 'soundbox.AppImage',
+            url: appImage.browser_download_url,
+            size: typeof appImage.size === 'number' ? appImage.size : 0
+          }
+        : null
       best = {
         tag,
         name: r.name || r.tag_name || tag,
-        url: asset?.browser_download_url || r.html_url || '',
-        sourceUrl: r.html_url || ''
+        url: asset?.url || r.html_url || '',
+        sourceUrl: r.html_url || '',
+        asset,
+        checksumUrl: checksums?.browser_download_url || null
       }
     }
   }

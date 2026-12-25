@@ -19,7 +19,9 @@ import type {
   ThemePreference,
   ToggleResult,
   Track,
-  UndoResult
+  UndoResult,
+  UpdateDownloadProgress,
+  UpdateDownloadResult
 } from '../shared/types'
 import {
   loadCollectionCopies,
@@ -66,6 +68,7 @@ import {
   validateCollection
 } from './collections'
 import { UndoStore, applyUndoBatches, type UndoEntry } from './undo'
+import { downloadUpdateAsset, fetchUpdateChecksum } from './update-download'
 
 /**
  * A track handed over from the renderer is untrusted input: it decides where an
@@ -102,6 +105,10 @@ let taskQueue: Promise<unknown> = Promise.resolve()
 
 /** Set by `export:cancel` while a copy run is in flight. */
 let exportCancelRequested = false
+
+/** Active in-app update download, if any. */
+let activeUpdateDownload: AbortController | null = null
+let lastDownloadedUpdatePath: string | null = null
 
 function inTaskQueue<T>(fn: () => Promise<T>): Promise<T> {
   const run = taskQueue.then(fn, fn)
@@ -215,6 +222,44 @@ function reportExportProgress(progress: ExportProgress): void {
 function reportSendProgress(progress: SendProgress): void {
   for (const win of BrowserWindow.getAllWindows()) {
     if (!win.isDestroyed()) win.webContents.send('send:progress', progress)
+  }
+}
+
+function reportUpdateProgress(progress: UpdateDownloadProgress): void {
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (!win.isDestroyed()) win.webContents.send('updates:progress', progress)
+  }
+}
+
+function failedUpdateDownload(version: string, error: string): UpdateDownloadResult {
+  return {
+    cancelled: false,
+    error,
+    path: null,
+    fileName: null,
+    version,
+    size: 0,
+    verified: false
+  }
+}
+
+function cancelledUpdateDownload(version: string): UpdateDownloadResult {
+  return {
+    cancelled: true,
+    error: null,
+    path: null,
+    fileName: null,
+    version,
+    size: 0,
+    verified: false
+  }
+}
+
+function isHttpsUrl(value: string): boolean {
+  try {
+    return new URL(value).protocol === 'https:'
+  } catch {
+    return false
   }
 }
 
@@ -1127,6 +1172,82 @@ function registerIpc(): void {
   })
 
   ipcMain.handle('updates:check', () => checkForUpdates())
+
+  ipcMain.handle('updates:download', async (): Promise<UpdateDownloadResult> => {
+    if (activeUpdateDownload) return failedUpdateDownload('', 'already-downloading')
+    const controller = new AbortController()
+    activeUpdateDownload = controller
+    let version = ''
+    try {
+      const info = await checkForUpdates()
+      version = info.latestVersion
+      if (info.failed) return failedUpdateDownload(version, 'check-failed')
+      if (!info.hasUpdate || !info.assetName || !info.url || !info.checksumUrl) {
+        return failedUpdateDownload(version, 'not-available')
+      }
+      if (!isHttpsUrl(info.url) || !isHttpsUrl(info.checksumUrl)) {
+        return failedUpdateDownload(version, 'not-available')
+      }
+      if (controller.signal.aborted) return cancelledUpdateDownload(version)
+
+      let expectedHash: string | null
+      try {
+        expectedHash = await fetchUpdateChecksum(
+          info.checksumUrl,
+          info.assetName,
+          controller.signal
+        )
+      } catch (err) {
+        if (controller.signal.aborted) return cancelledUpdateDownload(version)
+        log.warn('update', 'could not read update checksum', err)
+        return failedUpdateDownload(version, 'checksum-unavailable')
+      }
+      if (!expectedHash) return failedUpdateDownload(version, 'checksum-unavailable')
+      if (controller.signal.aborted) return cancelledUpdateDownload(version)
+
+      const result = await downloadUpdateAsset({
+        version,
+        fileName: info.assetName,
+        url: info.url,
+        expectedHash,
+        expectedSize: info.assetSize,
+        destinationDir: app.getPath('downloads'),
+        signal: controller.signal,
+        onProgress: reportUpdateProgress
+      })
+      if (result.error) {
+        log.warn('update', `download failed: ${result.error}`)
+      } else if (!result.cancelled && result.path) {
+        lastDownloadedUpdatePath = result.path
+        log.info('update', `downloaded ${result.fileName}`)
+      }
+      return result
+    } catch (err) {
+      if (controller.signal.aborted) return cancelledUpdateDownload(version)
+      log.error('update', 'could not download update', err)
+      return failedUpdateDownload(version, 'download-failed')
+    } finally {
+      if (activeUpdateDownload === controller) activeUpdateDownload = null
+    }
+  })
+
+  ipcMain.handle('updates:cancelDownload', (): boolean => {
+    if (!activeUpdateDownload) return false
+    activeUpdateDownload.abort()
+    return true
+  })
+
+  ipcMain.handle('updates:showDownloaded', async (): Promise<boolean> => {
+    if (!lastDownloadedUpdatePath) return false
+    try {
+      const stat = await fs.stat(lastDownloadedUpdatePath)
+      if (!stat.isFile()) return false
+      shell.showItemInFolder(lastDownloadedUpdatePath)
+      return true
+    } catch {
+      return false
+    }
+  })
 
   ipcMain.handle('shell:openExternal', (_e, url: string) => {
     if (typeof url === 'string' && /^https?:\/\//.test(url)) {

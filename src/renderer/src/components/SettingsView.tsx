@@ -5,6 +5,7 @@ import {
   BookOpen,
   Code2,
   Database,
+  Download,
   ExternalLink,
   FolderInput,
   FolderOpen,
@@ -23,8 +24,11 @@ import type {
   AppState,
   Language,
   ThemePreference,
+  UpdateDownloadProgress,
+  UpdateDownloadResult,
   UpdateInfo
 } from '../../../shared/types'
+import { formatBytes } from '../lib'
 import PageHeader from './PageHeader'
 import IconButton from './IconButton'
 
@@ -35,6 +39,10 @@ const WEBSITE_URL = 'https://balnaimi.github.io/Soundbox/'
 const SOURCE_URL = 'https://github.com/balnaimi/Soundbox'
 const LICENSE_URL = 'https://github.com/balnaimi/Soundbox/blob/main/LICENSE'
 const PROFILE_URL = 'https://github.com/balnaimi'
+
+function bytesLabel(value: number): string {
+  return value > 0 ? formatBytes(value) : '0 B'
+}
 
 interface Props {
   state: AppState
@@ -57,6 +65,15 @@ interface Props {
   onMoveDisliked: () => void
   onOpenGuide: () => void
   onOpenExternal: (url: string) => void
+  update: UpdateInfo | null
+  updateChecking: boolean
+  updateCheckFailed: boolean
+  updateDownload: UpdateDownloadProgress | null
+  updateDownloadResult: UpdateDownloadResult | null
+  onCheckUpdates: () => void
+  onDownloadUpdate: () => void
+  onCancelUpdateDownload: () => void
+  onShowDownloadedUpdate: () => void
   notify: (message: string, kind?: 'ok' | 'error') => void
 }
 
@@ -133,14 +150,20 @@ export default function SettingsView({
   onMoveDisliked,
   onOpenGuide,
   onOpenExternal,
+  update,
+  updateChecking,
+  updateCheckFailed,
+  updateDownload,
+  updateDownloadResult,
+  onCheckUpdates,
+  onDownloadUpdate,
+  onCancelUpdateDownload,
+  onShowDownloadedUpdate,
   notify
 }: Props) {
   const { t } = useTranslation()
   const { settings } = state
   const [logPath, setLogPath] = useState('')
-  const [checking, setChecking] = useState(false)
-  const [update, setUpdate] = useState<UpdateInfo | null>(null)
-  const [checkFailed, setCheckFailed] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -169,21 +192,44 @@ export default function SettingsView({
     notify(t('settings.logPathCopied'))
   }
 
-  const checkUpdates = async (): Promise<void> => {
-    setChecking(true)
-    setCheckFailed(false)
-    try {
-      const info = await window.api.checkForUpdates()
-      setUpdate(info)
-      setCheckFailed(info.failed === true)
-    } catch {
-      setCheckFailed(true)
-    } finally {
-      setChecking(false)
-    }
-  }
-
   const manageCollections = (): void => onManageCollections()
+  const canDownloadUpdate = Boolean(
+    update?.hasUpdate && update.assetName && update.url && update.checksumUrl
+  )
+  const currentDownloadResult =
+    update && updateDownloadResult?.version === update.latestVersion
+      ? updateDownloadResult
+      : null
+  const downloadedUpdate =
+    currentDownloadResult && !currentDownloadResult.cancelled && !currentDownloadResult.error
+      ? currentDownloadResult
+      : null
+  const downloadError = currentDownloadResult?.error ?? null
+  const downloadErrorMessage =
+    downloadError === 'checksum-mismatch'
+      ? t('settings.updateChecksumFailed')
+      : downloadError === 'checksum-unavailable'
+        ? t('settings.updateVerifyFailed')
+        : downloadError === 'not-available'
+          ? t('settings.updateNoAsset')
+          : downloadError
+            ? t('settings.updateDownloadFailed')
+            : null
+  const downloadPercent =
+    updateDownload && updateDownload.total > 0
+      ? Math.min(100, Math.round((updateDownload.done / updateDownload.total) * 100))
+      : 0
+  const releaseUrl = update?.sourceUrl ?? ''
+  const releaseNotesButton = releaseUrl ? (
+    <button
+      type="button"
+      className="btn btn--ghost btn--sm"
+      onClick={() => onOpenExternal(releaseUrl)}
+    >
+      {t('settings.viewRelease')}
+      <ExternalLink size={14} />
+    </button>
+  ) : null
 
   return (
     <div className="view">
@@ -417,18 +463,20 @@ export default function SettingsView({
               <button
                 type="button"
                 className="btn btn--soft btn--sm"
-                disabled={checking}
-                onClick={() => void checkUpdates()}
+                disabled={updateChecking || Boolean(updateDownload)}
+                onClick={onCheckUpdates}
               >
-                <RefreshCw size={15} className={checking ? 'spin' : ''} />
-                {checking ? t('settings.checkingUpdates') : t('settings.checkUpdates')}
+                <RefreshCw size={15} className={updateChecking ? 'spin' : ''} />
+                {updateChecking
+                  ? t('settings.checkingUpdates')
+                  : t('settings.checkUpdates')}
               </button>
-              {checkFailed && (
+              {updateCheckFailed && (
                 <p className="settings-message settings-message--error">
                   {t('settings.updatesFailed')}
                 </p>
               )}
-              {!checkFailed && update && (
+              {update && (
                 <div className="settings-message">
                   <p>
                     {update.hasUpdate
@@ -436,26 +484,94 @@ export default function SettingsView({
                       : t('settings.upToDate')}
                   </p>
                   {update.hasUpdate && (
-                    <div className="button-row">
-                      <button
-                        type="button"
-                        className="btn btn--primary btn--sm"
-                        disabled={!update.url}
-                        onClick={() => onOpenExternal(update.url)}
-                      >
-                        {t('settings.downloadUpdate')}
-                      </button>
-                      {update.sourceUrl && (
-                        <button
-                          type="button"
-                          className="btn btn--ghost btn--sm"
-                          onClick={() => onOpenExternal(update.sourceUrl)}
-                        >
-                          {t('settings.viewRelease')}
-                          <ExternalLink size={14} />
-                        </button>
+                    <>
+                      {updateDownload ? (
+                        <div className="update-progress" role="status">
+                          <div className="update-progress-head">
+                            <span>{t('settings.downloadingUpdate')}</span>
+                            <span className="update-progress-percent">
+                              {downloadPercent}%
+                            </span>
+                          </div>
+                          <div className="update-progress-track" aria-hidden="true">
+                            <span style={{ width: `${downloadPercent}%` }} />
+                          </div>
+                          <div className="update-progress-meta">
+                            <span>
+                              {bytesLabel(updateDownload.done)}
+                              {updateDownload.total > 0
+                                ? ` / ${bytesLabel(updateDownload.total)}`
+                                : ''}
+                            </span>
+                            <button
+                              type="button"
+                              className="btn btn--ghost btn--sm"
+                              onClick={onCancelUpdateDownload}
+                            >
+                              {t('common.cancel')}
+                            </button>
+                          </div>
+                        </div>
+                      ) : downloadedUpdate ? (
+                        <>
+                          <p>
+                            {t('settings.updateDownloaded', {
+                              name: downloadedUpdate.fileName ?? ''
+                            })}
+                          </p>
+                          <p className="settings-hint">
+                            {t('settings.updateDownloadedHint')}
+                          </p>
+                          <div className="button-row">
+                            <button
+                              type="button"
+                              className="btn btn--primary btn--sm"
+                              onClick={onShowDownloadedUpdate}
+                            >
+                              <FolderOpen size={15} />
+                              {t('settings.showDownloadedUpdate')}
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn--ghost btn--sm"
+                              onClick={onDownloadUpdate}
+                            >
+                              <Download size={15} />
+                              {t('settings.downloadAgain')}
+                            </button>
+                            {releaseNotesButton}
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          {downloadErrorMessage && (
+                            <p className="settings-message--error">
+                              {downloadErrorMessage}
+                            </p>
+                          )}
+                          {canDownloadUpdate ? (
+                            <div className="button-row">
+                              <button
+                                type="button"
+                                className="btn btn--primary btn--sm"
+                                onClick={onDownloadUpdate}
+                              >
+                                <Download size={15} />
+                                {t('settings.downloadUpdate')}
+                              </button>
+                              {releaseNotesButton}
+                            </div>
+                          ) : (
+                            <>
+                              <p className="settings-hint">
+                                {t('settings.updateNoAsset')}
+                              </p>
+                              <div className="button-row">{releaseNotesButton}</div>
+                            </>
+                          )}
+                        </>
                       )}
-                    </div>
+                    </>
                   )}
                 </div>
               )}

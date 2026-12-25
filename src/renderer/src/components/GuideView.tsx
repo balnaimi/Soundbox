@@ -320,6 +320,7 @@ export default function GuideView({ onNavigate }: Props) {
                 t('guide.data.appearance'),
                 t('guide.data.playback'),
                 t('guide.data.backup'),
+                t('guide.data.updates'),
                 t('guide.data.move'),
                 t('guide.data.diagnostics'),
                 t('guide.data.location')

@@ -11,7 +11,10 @@ import type {
   SendResult,
   ThemePreference,
   ToggleResult,
-  Track
+  Track,
+  UpdateDownloadProgress,
+  UpdateDownloadResult,
+  UpdateInfo
 } from '../../shared/types'
 import CollectionDialog from './components/CollectionDialog'
 import CollectionsView from './components/CollectionsView'
@@ -128,6 +131,13 @@ export default function App() {
   const [confirmState, setConfirmState] = useState<ConfirmState | null>(null)
   const [resume, setResume] = useState<ResumeState | null>(null)
   const [resumeDismissed, setResumeDismissed] = useState(false)
+  const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null)
+  const [updateChecking, setUpdateChecking] = useState(false)
+  const [updateCheckFailed, setUpdateCheckFailed] = useState(false)
+  const [updateDownload, setUpdateDownload] = useState<UpdateDownloadProgress | null>(null)
+  const [updateDownloadResult, setUpdateDownloadResult] = useState<UpdateDownloadResult | null>(
+    null
+  )
 
   const viewScrollRef = useRef<HTMLDivElement>(null)
   const toastTimer = useRef<number | null>(null)
@@ -144,6 +154,9 @@ export default function App() {
   const resumeLoadedRef = useRef(false)
   const autoScannedRef = useRef(false)
   const resumeRef = useRef<ResumeRefState | null>(null)
+  const autoUpdateCheckedRef = useRef(false)
+  const updateCheckingRef = useRef(false)
+  const updateDownloadingRef = useRef(false)
 
   const systemDark = useSystemDark()
 
@@ -1148,6 +1161,98 @@ export default function App() {
     })
   }, [])
 
+  const runUpdateCheck = useCallback(async (manual: boolean): Promise<void> => {
+    if (updateCheckingRef.current) return
+    updateCheckingRef.current = true
+    autoUpdateCheckedRef.current = true
+    setUpdateChecking(true)
+    if (manual) setUpdateCheckFailed(false)
+    try {
+      const info = await window.api.checkForUpdates()
+      if (info.failed) {
+        if (manual) setUpdateCheckFailed(true)
+        return
+      }
+      setUpdateInfo(info)
+      setUpdateCheckFailed(false)
+    } catch (err) {
+      console.error(err)
+      if (manual) setUpdateCheckFailed(true)
+    } finally {
+      updateCheckingRef.current = false
+      setUpdateChecking(false)
+    }
+  }, [])
+
+  const showDownloadedUpdate = useCallback((): void => {
+    void window.api
+      .showDownloadedUpdate()
+      .then((ok) => {
+        if (!ok) notify(t('settings.updateShowFailed'), 'error')
+      })
+      .catch(() => notify(t('settings.updateShowFailed'), 'error'))
+  }, [notify, t])
+
+  const cancelUpdateDownload = useCallback((): void => {
+    void window.api.cancelUpdateDownload()
+  }, [])
+
+  const startUpdateDownload = useCallback((): void => {
+    if (updateDownloadingRef.current) return
+    updateDownloadingRef.current = true
+    setUpdateDownloadResult(null)
+    setUpdateDownload({ done: 0, total: updateInfo?.assetSize ?? 0 })
+    void (async () => {
+      try {
+        const result = await window.api.downloadUpdate()
+        if (result.cancelled) {
+          notify(t('settings.updateDownloadCancelled'))
+          return
+        }
+        if (result.error) {
+          setUpdateDownloadResult(result)
+          const message =
+            result.error === 'checksum-mismatch'
+              ? t('settings.updateChecksumFailed')
+              : result.error === 'checksum-unavailable'
+                ? t('settings.updateVerifyFailed')
+                : result.error === 'not-available'
+                  ? t('settings.updateNoAsset')
+                  : t('settings.updateDownloadFailed')
+          notify(message, 'error')
+          return
+        }
+        setUpdateDownloadResult(result)
+        notify(t('settings.updateDownloaded', { name: result.fileName ?? '' }), 'ok', {
+          label: t('settings.showDownloadedUpdate'),
+          run: showDownloadedUpdate
+        })
+      } catch (err) {
+        console.error(err)
+        notify(t('settings.updateDownloadFailed'), 'error')
+      } finally {
+        updateDownloadingRef.current = false
+        setUpdateDownload(null)
+      }
+    })()
+  }, [notify, showDownloadedUpdate, t, updateInfo?.assetSize])
+
+  const appBooted = appState !== null
+  useEffect(() => {
+    if (!appBooted || bootError) return
+    const timer = window.setTimeout(() => {
+      if (autoUpdateCheckedRef.current) return
+      void runUpdateCheck(false)
+    }, 1500)
+    return () => window.clearTimeout(timer)
+  }, [appBooted, bootError, runUpdateCheck])
+
+  useEffect(() => {
+    return window.api.onUpdateProgress((progress) => {
+      if (updateDownloadingRef.current) setUpdateDownload(progress)
+    })
+  }, [])
+
   const overlayOpen = Boolean(
     sendDialogTracks || collectionDialog || confirmState || queueOpen || vizOpen
   )
@@ -1322,6 +1427,7 @@ export default function App() {
         theme={theme}
         onChangeTheme={changeTheme}
         version={version}
+        hasUpdate={Boolean(updateInfo?.hasUpdate)}
       />
 
       <main className="stage">
@@ -1427,6 +1533,17 @@ export default function App() {
               onMoveDisliked={() => askMove('disliked')}
               onOpenGuide={() => setPage('guide')}
               onOpenExternal={openExternal}
+              update={updateInfo}
+              updateChecking={updateChecking}
+              updateCheckFailed={updateCheckFailed}
+              updateDownload={updateDownload}
+              updateDownloadResult={updateDownloadResult}
+              onCheckUpdates={() => {
+                void runUpdateCheck(true)
+              }}
+              onDownloadUpdate={startUpdateDownload}
+              onCancelUpdateDownload={cancelUpdateDownload}
+              onShowDownloadedUpdate={showDownloadedUpdate}
               notify={notify}
             />
           )}

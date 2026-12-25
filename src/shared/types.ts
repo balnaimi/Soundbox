@@ -182,6 +182,26 @@ export interface UpdateInfo {
   name: string
   url: string
   sourceUrl: string
+  /** AppImage asset attached to the release, when one exists. */
+  assetName?: string
+  assetSize?: number
+  /** SHA-256 checksum file attached to the release. */
+  checksumUrl?: string
   /** Set when the release list could not be read at all. */
   failed?: boolean
+}
+
+export interface UpdateDownloadProgress {
+  done: number
+  total: number
+}
+
+export interface UpdateDownloadResult {
+  cancelled: boolean
+  error: string | null
+  path: string | null
+  fileName: string | null
+  version: string
+  size: number
+  verified: boolean
 }

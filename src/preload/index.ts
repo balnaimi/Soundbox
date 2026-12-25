@@ -16,6 +16,8 @@ import type {
   ToggleResult,
   Track,
   UndoResult,
+  UpdateDownloadProgress,
+  UpdateDownloadResult,
   UpdateInfo
 } from '../shared/types'
 
@@ -100,6 +102,16 @@ const api = {
   openLogFolder: (): Promise<string> => ipcRenderer.invoke('log:openFolder'),
   logPath: (): Promise<string> => ipcRenderer.invoke('log:path'),
   checkForUpdates: (): Promise<UpdateInfo> => ipcRenderer.invoke('updates:check'),
+  downloadUpdate: (): Promise<UpdateDownloadResult> => ipcRenderer.invoke('updates:download'),
+  cancelUpdateDownload: (): Promise<boolean> =>
+    ipcRenderer.invoke('updates:cancelDownload'),
+  showDownloadedUpdate: (): Promise<boolean> =>
+    ipcRenderer.invoke('updates:showDownloaded'),
+  onUpdateProgress: (cb: (progress: UpdateDownloadProgress) => void): (() => void) => {
+    const listener = (_e: unknown, progress: UpdateDownloadProgress): void => cb(progress)
+    ipcRenderer.on('updates:progress', listener)
+    return () => ipcRenderer.removeListener('updates:progress', listener)
+  },
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:openExternal', url)
 }
 

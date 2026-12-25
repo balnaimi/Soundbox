@@ -7,6 +7,21 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Automatic update checks when Soundbox starts, with a dot on Settings while a
+  newer stable release is available.
+- In-app update downloads with progress and cancellation. The AppImage is
+  verified against the release's SHA-256 checksum, made executable, and can be
+  shown in the file manager or downloaded again.
+
+### Changed
+
+- The update card now downloads inside the app instead of opening the browser;
+  Release notes still opens the GitHub release page.
+- Settings and the built-in guide now describe automatic update checks and
+  verified downloads.
+
 ## [1.3.0] - 2026-12-25
 
 ### Added

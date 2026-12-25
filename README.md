@@ -90,18 +90,24 @@ library and a soft spot for collecting.
 - **A guide built in.** Open **Guide** in the sidebar, or press `F1` or `?`, for
   an offline walkthrough of the library, playback, ratings, collections,
   backups, and keyboard shortcuts.
+- **Updates from inside the app.** Soundbox checks GitHub when it starts. A dot
+  on Settings marks a newer release; the update card downloads the AppImage
+  with progress and a Cancel button, verifies its SHA-256 checksum, and offers
+  to show the downloaded file.
 - **Your originals are protected.** Conflicts are reported instead of
   overwritten. Moving an original to the trash requires a byte-for-byte verified
   copy first.
 - **Made for large libraries.** Rescans only re-read files that changed, cached
   tags and covers avoid extra work, and search is tolerant of Arabic spelling
   variants.
-- **Offline-first.** No account, no cloud, no telemetry. Files stay on your
-  machine.
+- **Offline-first.** No account, no cloud, no telemetry. Only update checks and
+  downloads use the network; everything else, including playback and copies,
+  works on your machine.
 
 More than a player, Soundbox includes an equalizer, playback speed, a spectrum
 visualizer, an up-next queue, resume, duplicate detection, M3U export, JSON
-backups, a diagnostics log, and media-key / MPRIS support.
+backups, in-app update checks and downloads, a diagnostics log, and media-key /
+MPRIS support.
 
 ## Screenshots
 
@@ -127,6 +133,9 @@ Download the latest `soundbox-<version>-x86_64.AppImage` from the
 chmod +x soundbox-*.AppImage
 ./soundbox-*.AppImage
 ```
+
+Once running, Soundbox checks GitHub for updates when it starts. The **Updates**
+card in Settings can download a newer AppImage inside the app.
 
 No installer is needed. Every release also publishes a `SHA256SUMS` file so the
 download can be verified.
