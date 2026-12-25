@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-25
+
 ### Added
 
 - A built-in bilingual user guide, available from the sidebar, Settings → About,
