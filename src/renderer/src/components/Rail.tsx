@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   Copy,
   Heart,
   Layers3,
@@ -14,7 +15,14 @@ import { useTranslation } from 'react-i18next'
 import type { Language, ThemePreference } from '../../../shared/types'
 import Logo from './Logo'
 
-export type Page = 'library' | 'liked' | 'disliked' | 'collections' | 'duplicates' | 'settings'
+export type Page =
+  | 'library'
+  | 'liked'
+  | 'disliked'
+  | 'collections'
+  | 'duplicates'
+  | 'guide'
+  | 'settings'
 
 interface Props {
   page: Page
@@ -55,7 +63,8 @@ export default function Rail({
     { key: 'liked', label: t('nav.liked'), icon: Heart },
     { key: 'disliked', label: t('nav.disliked'), icon: ThumbsDown },
     { key: 'collections', label: t('nav.collections'), icon: Layers3 },
-    { key: 'duplicates', label: t('nav.duplicates'), icon: Copy }
+    { key: 'duplicates', label: t('nav.duplicates'), icon: Copy },
+    { key: 'guide', label: t('nav.guide'), icon: BookOpen }
   ]
 
   return (

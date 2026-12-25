@@ -87,6 +87,9 @@ library and a soft spot for collecting.
 - **Reads tags and cover art.** Embedded title, artist, album, genre, year and
   cover art are cached and shown in the library, player, queue, and copy dialog.
   Search and sorting understand the tags.
+- **A guide built in.** Open **Guide** in the sidebar, or press `F1` or `?`, for
+  an offline walkthrough of the library, playback, ratings, collections,
+  backups, and keyboard shortcuts.
 - **Your originals are protected.** Conflicts are reported instead of
   overwritten. Moving an original to the trash requires a byte-for-byte verified
   copy first.
@@ -157,6 +160,7 @@ and copied to any number of collections.
 | `N` / `P` | Next / previous track |
 | `L` / `D` | Like / dislike the current track |
 | `S` | Copy the current track to a collection |
+| `F1` or `?` | Open the user guide |
 | `Esc` | Close the open dialog or overlay |
 
 ## What changed in this rewrite

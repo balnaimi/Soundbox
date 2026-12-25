@@ -17,6 +17,7 @@ import CollectionDialog from './components/CollectionDialog'
 import CollectionsView from './components/CollectionsView'
 import ConfirmDialog from './components/ConfirmDialog'
 import DuplicatesView from './components/DuplicatesView'
+import GuideView from './components/GuideView'
 import LibraryView from './components/LibraryView'
 import Logo from './components/Logo'
 import PlayerDock from './components/PlayerDock'
@@ -128,6 +129,7 @@ export default function App() {
   const [resume, setResume] = useState<ResumeState | null>(null)
   const [resumeDismissed, setResumeDismissed] = useState(false)
 
+  const viewScrollRef = useRef<HTMLDivElement>(null)
   const toastTimer = useRef<number | null>(null)
   const scanningRef = useRef(false)
   const lastScanAtRef = useRef(0)
@@ -257,6 +259,10 @@ export default function App() {
     if (i18n.language !== language) void i18n.changeLanguage(language)
     document.title = i18n.t('app.title')
   }, [language, dark, i18n])
+
+  useLayoutEffect(() => {
+    viewScrollRef.current?.scrollTo({ top: 0, left: 0 })
+  }, [page])
 
   const refresh = useCallback(async (): Promise<AppState> => {
     const nextState = await window.api.getState()
@@ -1154,6 +1160,7 @@ export default function App() {
     like: () => void
     dislike: () => void
     openSend: () => void
+    openGuide: () => void
     currentTime: number
   } | null>(null)
   keyboardRef.current = {
@@ -1168,12 +1175,20 @@ export default function App() {
       if (currentTrack) void toggleDislike(currentTrack)
     },
     openSend: openSendForCurrent,
+    openGuide: () => setPage('guide'),
     currentTime
   }
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (overlayOpen || event.defaultPrevented) return
+      if (event.key === 'F1') {
+        const keyboard = keyboardRef.current
+        if (!keyboard) return
+        event.preventDefault()
+        keyboard.openGuide()
+        return
+      }
       const target = event.target as HTMLElement | null
       if (
         target &&
@@ -1209,6 +1224,9 @@ export default function App() {
         keyboard.dislike()
       } else if (key === 's') {
         keyboard.openSend()
+      } else if (key === '?' || (key === '/' && event.shiftKey)) {
+        event.preventDefault()
+        keyboard.openGuide()
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -1307,7 +1325,7 @@ export default function App() {
       />
 
       <main className="stage">
-        <div className="view-scroll">
+        <div className="view-scroll" ref={viewScrollRef}>
           {page === 'library' && (
             <LibraryView
               tracks={remaining}
@@ -1385,6 +1403,8 @@ export default function App() {
 
           {page === 'duplicates' && <DuplicatesView tracks={tracks} />}
 
+          {page === 'guide' && <GuideView onNavigate={(target) => setPage(target)} />}
+
           {page === 'settings' && (
             <SettingsView
               state={appState}
@@ -1405,6 +1425,7 @@ export default function App() {
               onExportM3uDisliked={() => exportM3u('disliked')}
               onMoveLiked={() => askMove('liked')}
               onMoveDisliked={() => askMove('disliked')}
+              onOpenGuide={() => setPage('guide')}
               onOpenExternal={openExternal}
               notify={notify}
             />

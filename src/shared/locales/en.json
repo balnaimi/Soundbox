@@ -33,6 +33,7 @@
     "disliked": "Disliked",
     "collections": "Collections",
     "duplicates": "Duplicates",
+    "guide": "Guide",
     "settings": "Settings"
   },
   "rail": {
@@ -334,10 +335,111 @@
     "aboutTitle": "About",
     "version": "Version {{version}}",
     "aboutDesc": "Soundbox is an offline desktop audio library. Built with Electron, React, and TypeScript.",
+    "guide": "User guide",
     "website": "Website",
     "source": "Source code",
     "license": "GPL-3.0-or-later",
     "madeBy": "Made by balnaimi"
+  },
+  "guide": {
+    "eyebrow": "Help",
+    "title": "User guide",
+    "subtitle": "A practical walkthrough of your library, the player, collections and settings. Press F1 or ? to come back.",
+    "tocLabel": "On this page",
+    "actions": {
+      "openLibrary": "Open library",
+      "openCollections": "Open collections",
+      "openSettings": "Open settings"
+    },
+    "quick": {
+      "title": "Quick start",
+      "lead": "From folder to first copy in three steps.",
+      "step1": "Open Library and choose the folder that holds your music. Soundbox scans its subfolders and reads titles, artists, albums, genres, years and embedded cover art.",
+      "step2": "Press Play all or the play button on a track. The player dock at the bottom handles play and pause, seeking, shuffle, volume, speed, the queue and the visualizer.",
+      "step3": "Press the heart or thumbs-down to file a track into Liked or Disliked, or use Copy to… to send it to one or more collections.",
+      "tip": "The player dock stays at the bottom, so you can keep organizing while a track plays."
+    },
+    "library": {
+      "title": "The library",
+      "lead": "Library shows your unrated tracks. Rated tracks are listed on Liked or Disliked, while their original files stay where they are.",
+      "changeFolder": "Change folder picks a different music folder. Rescan looks for new, changed and removed files.",
+      "formats": "Soundbox reads MP3, FLAC, WAV, OGG/Opus, M4A and AAC files, including files in subfolders.",
+      "rows": "Each row shows cover art, title, artist and album when the file has them, plus its format and duration. Files without tags use their file names.",
+      "bulk": "Use the checkboxes, or Select all matching tracks, to copy, like or dislike many tracks at once.",
+      "excluded": "Like, Dislike and Collection folders are skipped during scans, so copies never appear as new library tracks.",
+      "loading": "Large libraries show 200 rows at a time. Scroll to the end and choose Load more."
+    },
+    "playback": {
+      "title": "Playing audio",
+      "lead": "The player dock keeps your current track visible on every page.",
+      "start": "Click a track or press Play all. The dock gives you play and pause, previous and next, seeking and shuffle.",
+      "controls": "The Playback controls button opens volume, playback speed, equalizer presets and the full-screen visualizer.",
+      "queue": "The Up next button opens the running queue. Shuffle builds a new random order.",
+      "resume": "If you close Soundbox while listening, the Library offers a Resume card when that track is still available.",
+      "mediaKeys": "Linux media keys control playback, and the system media widget shows the current title and artist."
+    },
+    "rating": {
+      "title": "Like and Dislike",
+      "lead": "When you like or dislike a track, a copy is filed in the matching folder and the track leaves the unrated library.",
+      "folders": "The first time a destination is needed, Soundbox asks you to choose the folder. It asks again if that folder disappears.",
+      "safety": "Copies keep the original subfolders. A different file already at the target path is never overwritten; the conflict is reported instead.",
+      "remove": "Press the same heart or thumbs-down again to un-rate. Soundbox removes only the copy it created, and only after checking that it is safe.",
+      "pages": "Liked and Disliked have their own search, counts, Open folder and Re-copy all buttons.",
+      "undo": "Each rating change offers Undo in the notification for a few seconds.",
+      "tip": "You can like or dislike selected library tracks in bulk, or export either list as an M3U playlist from Settings."
+    },
+    "collections": {
+      "title": "Collections and undo",
+      "lead": "Collections are extra named destination folders for your own categories, alongside Liked and Disliked.",
+      "create": "On the Collections page, choose New collection, pick a folder and give it a short name.",
+      "send": "Send the playing track with Copy current or the player dock's Copy to. Send selected tracks with Copy to… in the Library.",
+      "dialog": "The copy dialog accepts one or more collections. Select every destination you need, then press Copy.",
+      "history": "Each copy keeps the source subfolders. Collection cards show the track count, last copy time, Open folder and the sent-tracks history.",
+      "undo": "When a send adds new files, the notification offers Undo for a few seconds. Undo removes only those newly added copies; files that changed or replaced an older version are left alone.",
+      "safety": "Removing a collection removes it from Soundbox only, never its folder. Changing a collection's folder clears its sent history."
+    },
+    "find": {
+      "title": "Search and duplicates",
+      "lead": "Search looks inside tags, file names and folders, not only at what is visible in the row.",
+      "search": "Library search matches title, artist, album, genre, year, file name and folder. Arabic spelling variants are normalized.",
+      "sort": "Filter by folder, sort by Name, Artist, Folder, Longest or Newest, and group rows by folder.",
+      "ratings": "Liked and Disliked have their own search fields and counts.",
+      "duplicates": "Duplicates lists files with the same name in different folders. It reports them; it never merges or deletes anything.",
+      "playlists": "Export Liked or Disliked as an M3U playlist from Settings → Backup & data."
+    },
+    "data": {
+      "title": "Data and settings",
+      "lead": "Settings holds folders, appearance, playback defaults, backups and diagnostics.",
+      "folders": "Music folder, Liked folder and Disliked folder can be chosen and opened in your file manager.",
+      "appearance": "Theme and language apply immediately. Arabic switches the whole interface to right-to-left.",
+      "playback": "Playback sets the default speed and equalizer preset for each session.",
+      "backup": "Save a backup writes a JSON file of your Liked and Disliked lists. Restore adds entries that are missing without deleting current ones. Collections, copy history and settings are not part of this backup yet.",
+      "move": "Move originals sends the originals of rated tracks to the system trash, but only after verifying each copy. Read the confirmation carefully.",
+      "diagnostics": "Diagnostics has the log folder and log path for bug reports. Updates checks GitHub; everything else works offline.",
+      "location": "On Linux, app data lives under ~/.config/soundbox by default, including the lists, collections, metadata cache and covers."
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "lead": "Shortcuts are ignored while you are typing in a search field, except F1.",
+      "play": "Play or pause",
+      "seek": "Seek back or forward 5 seconds",
+      "next": "Next or previous track",
+      "rate": "Like or dislike the current track",
+      "copy": "Copy the current track to a collection",
+      "guide": "Open this guide",
+      "close": "Close a dialog, menu or overlay"
+    },
+    "help": {
+      "title": "Troubleshooting",
+      "lead": "Quick checks for the most common surprises.",
+      "missing": "A track is missing: check that its format is supported and that it is under the music folder, then press Rescan. Rated tracks appear on Liked or Disliked, not in Library.",
+      "conflict": "A copy is reported as a conflict: a different file already uses that relative path. Soundbox will not overwrite it; move the existing file or choose another destination.",
+      "noUndo": "There is no Undo: Undo is offered only for a fresh send and only for a few seconds. If a copy replaced an older version, or the notification has disappeared, remove the file from the collection folder manually.",
+      "cover": "Cover art is missing: the file may not contain an embedded front cover. Soundbox falls back to a generated cover.",
+      "missingFolder": "A destination folder is missing: Soundbox asks you to choose one when you rate a track, or you can set it in Settings.",
+      "offline": "Check for updates failed: Soundbox works offline. Only Check for updates needs the network.",
+      "more": "Still stuck? Settings → About links to the website and the source code on GitHub, where issues can be reported."
+    }
   },
   "duplicates": {
     "eyebrow": "Duplicates",

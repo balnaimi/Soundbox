@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
   Archive,
+  ArrowRight,
+  BookOpen,
   Code2,
   Database,
   ExternalLink,
@@ -53,6 +55,7 @@ interface Props {
   onExportM3uDisliked: () => void
   onMoveLiked: () => void
   onMoveDisliked: () => void
+  onOpenGuide: () => void
   onOpenExternal: (url: string) => void
   notify: (message: string, kind?: 'ok' | 'error') => void
 }
@@ -128,6 +131,7 @@ export default function SettingsView({
   onExportM3uDisliked,
   onMoveLiked,
   onMoveDisliked,
+  onOpenGuide,
   onOpenExternal,
   notify
 }: Props) {
@@ -464,6 +468,11 @@ export default function SettingsView({
             description={t('settings.aboutDesc')}
           >
             <div className="about-links">
+              <button type="button" className="about-link" onClick={onOpenGuide}>
+                <BookOpen size={16} />
+                <span>{t('settings.guide')}</span>
+                <ArrowRight size={14} className="about-link-arrow" />
+              </button>
               <button type="button" className="about-link" onClick={() => onOpenExternal(WEBSITE_URL)}>
                 <Globe size={16} />
                 <span>{t('settings.website')}</span>

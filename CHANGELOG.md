@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- A built-in bilingual user guide, available from the sidebar, Settings → About,
+  and with F1 or ?. It covers library scanning, playback, ratings, collections
+  and undo, search, duplicates, backups, shortcuts, and troubleshooting.
+
 ## [1.2.1] - 2026-12-23
 
 ### Changed

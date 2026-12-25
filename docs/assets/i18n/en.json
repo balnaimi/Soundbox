@@ -62,7 +62,7 @@
     "fiveTitle": "Tags, covers, and big libraries",
     "fiveText": "Reads title, artist, album, genre and cover art from your files. Rescans only re-read what changed, and search handles Arabic spelling variants.",
     "sixTitle": "Offline and yours",
-    "sixText": "No account, no cloud, no telemetry. All lists and settings live in a local folder you can back up or copy."
+    "sixText": "No account, no cloud, no telemetry. A built-in guide covers every feature, and all lists and settings live in a local folder you can back up or copy."
   },
   "collections": {
     "eyebrow": "Collections",
