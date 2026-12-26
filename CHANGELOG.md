@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-26
+
 ### Changed
 
 - Made the desktop-only scope explicit. The app no longer carries a mobile
