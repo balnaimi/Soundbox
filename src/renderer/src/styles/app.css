@@ -3414,7 +3414,7 @@ html[dir='rtl'] .about-link-arrow {
   }
 }
 
-/* ---------- Responsive ---------- */
+/* ---------- Narrow desktop windows ---------- */
 
 @media (max-width: 1280px) {
   :root {
@@ -3441,105 +3441,6 @@ html[dir='rtl'] .about-link-arrow {
   }
 
   .track-folder {
-    display: none;
-  }
-}
-
-@media (max-width: 1050px) {
-  .settings-columns {
-    grid-template-columns: 1fr;
-  }
-
-  .guide-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .guide-toc {
-    position: static;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-
-  .guide-toc-title {
-    width: 100%;
-    margin-bottom: 3px;
-  }
-
-  .guide-toc-item {
-    width: auto;
-  }
-
-  .send-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .player-dock {
-    grid-template-columns: minmax(0, 0.9fr) minmax(280px, 1.3fr) auto;
-  }
-
-  .dock-copyto {
-    width: 42px;
-    padding: 0;
-    font-size: 0;
-    gap: 0;
-  }
-
-  .collection-grid {
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  }
-
-  .selection-bar {
-    border-radius: 22px;
-  }
-}
-
-@media (max-width: 900px) {
-  .view-scroll {
-    padding: 24px 20px 18px;
-  }
-
-  .player-dock {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .dock-info,
-  .dock-side {
-    justify-content: space-between;
-  }
-
-  .dock-center {
-    order: -1;
-  }
-
-  .resume-card {
-    flex-wrap: wrap;
-  }
-
-  .resume-actions {
-    width: 100%;
-    justify-content: flex-end;
-  }
-
-  .track-row {
-    grid-template-columns: 30px minmax(0, 1fr) 112px;
-  }
-
-  .track-row--plain {
-    grid-template-columns: minmax(0, 1fr) 112px;
-  }
-
-  .track-folder,
-  .track-meta {
-    display: none;
-  }
-
-  .history-row {
-    grid-template-columns: 40px minmax(0, 1fr) auto;
-  }
-
-  .history-folder {
     display: none;
   }
 }

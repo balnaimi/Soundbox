@@ -110,7 +110,7 @@
     "version": "أحدث إصدار {{version}}",
     "versionUnknown": "أحدث إصدار",
     "note": "مرفق ملخّص SHA-256 مع كل إصدار.",
-    "fact1": "لينكس x64",
+    "fact1": "لسطح المكتب فقط — لينكس x64",
     "fact2": "AppImage — بلا مثبّت",
     "fact3": "رخصة GPL-3.0-or-later",
     "runLabel": "شغّله من الطرفية",

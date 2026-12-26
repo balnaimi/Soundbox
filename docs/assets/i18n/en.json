@@ -110,7 +110,7 @@
     "version": "Latest release {{version}}",
     "versionUnknown": "Latest release",
     "note": "SHA-256 checksums are attached to every release.",
-    "fact1": "Linux x64",
+    "fact1": "Desktop only — Linux x64",
     "fact2": "AppImage — no installer",
     "fact3": "GPL-3.0-or-later licensed",
     "runLabel": "Run it from a terminal",

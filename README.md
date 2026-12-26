@@ -7,6 +7,9 @@
 
 A desktop audio player for Linux that treats folders as first-class citizens.
 
+**Desktop only.** Soundbox runs as a Linux desktop AppImage; there is no mobile,
+tablet, or browser-based version.
+
 Soundbox scans a music folder, reads embedded tags and cover art, plays every
 track in one queue, and lets you copy tracks into **Like**, **Dislike**, and as
 many named **Collections** as you need. Copies keep their original folder

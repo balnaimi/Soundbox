@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Made the desktop-only scope explicit. The app no longer carries a mobile
+  viewport meta tag or phone/tablet layout breakpoints, and the site now labels
+  the Linux x64 AppImage as desktop-only.
+
 ## [1.4.0] - 2026-12-25
 
 ### Added
