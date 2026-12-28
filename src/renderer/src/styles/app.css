@@ -401,7 +401,7 @@
 
 .btn--danger {
   background: var(--danger);
-  color: #fff;
+  color: var(--on-danger);
 }
 
 .btn--danger:hover:not(:disabled) {
@@ -592,7 +592,6 @@
 
 .search-field input::placeholder {
   color: var(--ink-3);
-  opacity: 0.85;
 }
 
 .search-clear {
@@ -2480,18 +2479,18 @@
 
 .toast--error {
   background: var(--danger);
-  color: #fff;
+  color: var(--on-danger);
 }
 
 .toast-icon {
   flex: none;
   display: grid;
   place-items: center;
-  color: var(--accent);
+  color: var(--bg);
 }
 
 .toast--error .toast-icon {
-  color: #fff;
+  color: var(--on-danger);
 }
 
 .toast-message {
@@ -2503,19 +2502,23 @@
   flex: none;
   padding: 4px 8px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
   font-size: 11.5px;
   font-weight: 700;
 }
 
 .toast-action:hover {
-  background: color-mix(in srgb, var(--accent) 26%, transparent);
+  background: var(--accent-strong);
 }
 
 .toast--error .toast-action {
-  background: rgb(255 255 255 / 0.16);
-  color: #fff;
+  background: var(--on-danger);
+  color: var(--danger);
+}
+
+.toast--error .toast-action:hover {
+  filter: brightness(0.94);
 }
 
 .toast-close {
@@ -2526,7 +2529,7 @@
   place-items: center;
   border-radius: 50%;
   color: inherit;
-  opacity: 0.55;
+  opacity: 0.72;
 }
 
 .toast-close:hover {

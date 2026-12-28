@@ -7,6 +7,16 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Toast actions such as Undo are now readable in both themes. The action uses a
+  high-contrast accent pill, and the check and close icons match the toast
+  surface.
+- Danger buttons, error toasts, and form errors now use a theme-aware
+  foreground color instead of white text on a light danger surface.
+- Light-theme secondary text and input placeholders are darker so they stay
+  readable on rails, tracks, selected rows, and dialogs.
+
 ## [1.4.1] - 2026-12-26
 
 ### Changed
