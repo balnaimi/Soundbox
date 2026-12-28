@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-28
+
 ### Fixed
 
 - Toast actions such as Undo are now readable in both themes. The action uses a
