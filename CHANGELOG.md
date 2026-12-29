@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.4] - 2026-12-29
+
 ### Changed
 
 - Corrected the project note on the website and README: Soundbox is a personal
