@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Corrected the project note on the website and README: Soundbox is a personal
+  tool built for the author's own needs while learning, not a general-purpose
+  product covering everyone's needs, and is shared for inspiration and learning.
+
 ## [1.4.3] - 2026-12-29
 
 ### Changed

@@ -10,8 +10,10 @@ A desktop audio player for Linux that treats folders as first-class citizens.
 **Desktop only.** Soundbox runs as a Linux desktop AppImage; there is no mobile,
 tablet, or browser-based version.
 
-**Personal use and learning.** This is a personal project shared for personal
-use and learning.
+**A personal project.** I built Soundbox for myself while learning to build
+software. It is not a general-purpose product: it fits my own needs, not
+everyone else's, and I cannot design for needs I do not know. I shared it in
+case someone else wants something similar or wants to learn from it.
 
 Soundbox scans a music folder, reads embedded tags and cover art, plays every
 track in one queue, and lets you copy tracks into **Like**, **Dislike**, and as
@@ -40,8 +42,10 @@ love it, send it to the folder I want. Maybe it exists; I just couldn't find it.
 So I built Soundbox.
 
 It lets me enjoy my library and file away what I love without leaving the
-moment. I made it for myself, and I think it can help anyone with an audio
-library and a soft spot for collecting.
+moment. I made it for myself while learning to build software. It fits my own
+needs, not everyone else's—I cannot design for needs I do not know—and I
+shared it in case someone else wants something similar or wants to learn from
+it.
 
 *— balnaimi*
 
@@ -68,8 +72,9 @@ library and a soft spot for collecting.
 فقلت: حسنًا، سأصنعه بنفسي. ومن هنا جاء Soundbox.
 
 هو برنامج أستمع فيه إلى مكتبتي، فإذا أعجبني ملف أضفته إلى المكان الذي أريده
-دون أن أخرج من جو الاستماع. صنعته لنفسي أولًا، وأظنه يستحق أن يكون لكل شخص
-يملك مكتبة صوتية ويحب أن يجمع منها شيئًا خاصًا.
+دون أن أخرج من جو الاستماع. صنعته لنفسي وأنا أتعلّم كيف أبني البرامج. بُني على
+احتياجاتي أنا، لا على احتياجات الجميع؛ فلا أعرف احتياجاتهم حتى أصمّم لها.
+وشاركته لعلّ أحدًا يريد شيئًا مشابهًا أو يريد أن يتعلّم منه.
 
 — balnaimi
 
