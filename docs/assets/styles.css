@@ -88,6 +88,7 @@ html[lang='ar'] .download-title {
 }
 
 html[lang='ar'] .hero-sub,
+html[lang='ar'] .hero-purpose,
 html[lang='ar'] .section-lead,
 html[lang='ar'] .download-lead,
 html[lang='ar'] .feature-card p,
@@ -490,6 +491,33 @@ button {
   color: var(--ink-3);
   font-size: 12.5px;
   animation: rise 0.7s 0.34s var(--ease) both;
+}
+
+.hero-purpose {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  margin-top: 18px;
+  padding: 8px 13px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.55;
+  animation: rise 0.7s 0.36s var(--ease) both;
+}
+
+.hero-purpose::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 .hero-chips {
